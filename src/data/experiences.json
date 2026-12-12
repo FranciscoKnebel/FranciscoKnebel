@@ -22,8 +22,8 @@
     "period": { "en": "2024 - Present", "pt": "2024 - Presente" },
     "location": { "en": "Porto Alegre, RS | Remote", "pt": "Porto Alegre, RS | Remoto" },
     "description": {
-      "en": "CIO at Dawntech. Responsible for leading the engineering team and the company's technology strategy, plus the systems we run for enterprise clients.",
-      "pt": "CIO da Dawntech. Responsável por liderar a equipe de engenharia e a estratégia tecnológica da empresa, além dos sistemas que rodamos para clientes corporativos."
+      "en": "In 2024 I took on the CIO role alongside my software engineering work. I lead the engineering team, set Dawntech's technology strategy and oversee the systems we run for enterprise clients.",
+      "pt": "Em 2024, passei a atuar também como CIO, mantendo meu trabalho de engenharia de software. Lidero a equipe de engenharia, defino a estratégia de tecnologia da Dawntech e acompanho os sistemas que operamos para clientes corporativos."
     },
     "tags": ["Node.js", "TypeScript", "Python", "DevOps", "Cloud", "Architecture", "Leadership"],
     "current": true
