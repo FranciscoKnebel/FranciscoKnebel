@@ -1,85 +1,154 @@
 ---
 import type { Lang } from '../types';
 import ui from '../data/ui.json';
-import publications from '../data/publications.json';
-import projects from '../data/projects.json';
-import socials from '../data/social.json';
+import social from '../data/social.json';
+import Arrow from './Arrow.astro';
+import Sculptures from './Sculptures.astro';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const t = ui[lang];
-
-// Computed stats from data files
-const CODING_START_YEAR = 2014;
-const currentYear = new Date().getFullYear();
-const yearsOfCoding = currentYear - CODING_START_YEAR;
-const pubCount = publications.length;
-const totalCitations = publications.reduce(
-  (sum, p) => sum + ((p as { citations?: number }).citations ?? 0),
-  0,
-);
-const projectCount = projects.length;
-
-const stats = [
-  { value: `${yearsOfCoding}+`, label: t.hero.stats[0].label },
-  { value: `${pubCount}`, label: t.hero.stats[1].label },
-  { value: `${totalCitations}+`, label: t.hero.stats[2].label },
-  { value: `${projectCount}`, label: t.hero.stats[3].label },
-];
+const { hero } = ui[lang];
 ---
 
-<section id="about" class="flex min-h-screen items-center pt-14" aria-label="Introduction">
-  <div class="mx-auto w-full max-w-2xl px-6 py-20">
-    <div class="reveal">
-      <p class="mb-4 font-mono text-sm tracking-wide text-accent-500 dark:text-accent-400">
-        {t.hero.greeting}
-      </p>
-      <h1
-        class="mb-4 text-5xl font-bold leading-tight tracking-tight text-slate-900 sm:text-6xl dark:text-slate-50"
-      >
-        Francisco Knebel
-      </h1>
-      <p class="mb-6 text-xl font-light text-slate-500 sm:text-2xl dark:text-slate-400">
-        {t.hero.role}
-        <span class="mx-2 text-slate-300 dark:text-slate-600">/</span>
-        {t.hero.degree}
-      </p>
-      <p
-        class="mb-10 max-w-xl text-base leading-relaxed text-slate-500 dark:text-slate-400"
-        set:html={t.hero.bio}
-      />
-
-      <div class="flex flex-wrap items-center gap-3">
-        {
-          socials.map(({ label, href, icon }) => (
-            <a
-              href={href}
-              target={href.startsWith('http') ? '_blank' : undefined}
-              rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
-              aria-label={label}
-              class="btn flex items-center gap-2 rounded-lg border border-transparent bg-slate-100 px-3 py-2 text-sm font-medium text-slate-600 transition-colors duration-150 hover:border-slate-300 hover:text-accent-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-accent-400"
-            >
-              <span class="h-4 w-4 flex-shrink-0" set:html={icon} />
-              <span class="hidden sm:inline">{label}</span>
-            </a>
-          ))
-        }
-      </div>
-    </div>
-
-    <div class="reveal mt-20 border-t border-slate-100 pt-8 dark:border-slate-800">
-      <div class="grid grid-cols-2 gap-6 sm:grid-cols-4">
-        {
-          stats.map(({ value, label }) => (
-            <div class="text-center sm:text-left">
-              <div class="text-2xl font-bold text-slate-900 dark:text-slate-100">{value}</div>
-              <div class="mt-0.5 text-sm text-slate-400 dark:text-slate-500">{label}</div>
-            </div>
-          ))
-        }
-      </div>
+<section id="about" aria-labelledby="name">
+  <div>
+    <p class="role mono">{hero.role}</p>
+    <h1 id="name">Francisco<br />Knebel<span aria-hidden="true">.</span></h1>
+    <p class="bio">
+      {hero.work}{' '}
+      <a href="https://dawntech.dev">Dawntech</a>{' '}
+      {hero.research}{' '}
+      <a href="https://ufrgs.br">UFRGS</a>.
+    </p>
+    <div class="actions">
+      <a class="primary" href="#projects">{hero.projects} <Arrow /></a>
+      {
+        [social.github, social.linkedin].map(({ href, label, icon }) => (
+          <a
+            href={href}
+            class="social"
+            aria-label={label}
+            target="_blank"
+            rel="noopener noreferrer"
+            set:html={icon}
+          />
+        ))
+      }
     </div>
   </div>
+  <Sculptures lang={lang} />
 </section>
+
+<style>
+  #about {
+    display: grid;
+    grid-template-columns: 1.12fr 1fr;
+    gap: 4%;
+    align-items: center;
+    padding-block: clamp(3rem, 4.6vw, 5rem) clamp(4rem, 5.5vw, 6rem);
+  }
+  .role,
+  .actions,
+  .primary,
+  .social {
+    display: flex;
+    align-items: center;
+  }
+  .role {
+    gap: 0.75rem;
+    color: var(--ink);
+  }
+  .role::before {
+    content: '';
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 100%;
+    background: var(--accent);
+  }
+  h1 {
+    margin: 0.19em 0 0.25em -0.055em;
+    font-size: clamp(4rem, 9.5vw, 8.65rem);
+    letter-spacing: -0.044em;
+    font-weight: 610;
+    line-height: 0.94;
+  }
+  h1 span {
+    margin-left: 0.03em;
+    color: var(--accent);
+  }
+  .bio {
+    max-width: 25em;
+    color: var(--muted);
+    font-size: clamp(1.05rem, 1.45vw, 1.325rem);
+    line-height: 1.55;
+    letter-spacing: -0.025em;
+    text-wrap: pretty;
+  }
+  .bio a {
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: underline var(--line);
+    text-underline-offset: 0.16em;
+  }
+  .bio a:hover {
+    color: var(--link);
+  }
+  .actions {
+    gap: 0.5rem;
+    margin-top: 2.15rem;
+  }
+  .primary {
+    gap: 1.3rem;
+    margin-right: 0.75rem;
+    border-radius: 2rem;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0.95rem 1.5rem;
+    font-weight: 540;
+    letter-spacing: -0.01em;
+  }
+  .primary :global(svg) {
+    rotate: 90deg;
+  }
+  .primary:hover {
+    background: var(--link);
+  }
+  .social {
+    width: 2.75rem;
+    height: 2.75rem;
+    justify-content: center;
+  }
+  .social :global(svg) {
+    width: 1.6rem;
+  }
+  .social:hover {
+    color: var(--link);
+  }
+  @media (max-width: 47rem) {
+    #about {
+      grid-template-columns: 100%;
+      gap: 2rem;
+      padding-block: 2.25rem 3rem;
+    }
+    h1 {
+      font-size: min(19vw, 7.5rem);
+      margin-block: 0.25em 0.28em;
+    }
+    .role {
+      font-size: clamp(0.625rem, 3vw, 0.8rem);
+      gap: 0.5rem;
+    }
+    .actions {
+      gap: 0.2rem;
+      margin-top: 1.5rem;
+    }
+    .primary {
+      margin-right: 0.4rem;
+      padding: 0.8rem 1.1rem;
+      gap: 1rem;
+      font-size: 0.94rem;
+    }
+  }
+</style>

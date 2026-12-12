@@ -3,178 +3,122 @@ import type { Lang, Publication } from '../types';
 import ui from '../data/ui.json';
 import rawPublications from '../data/publications.json';
 import publicationsMeta from '../data/publications-meta.json';
-import interestsData from '../data/interests.json';
+import interests from '../data/interests.json';
+import social from '../data/social.json';
+import Arrow from './Arrow.astro';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const t = ui[lang];
-
-const normalize = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
+const { sections, research } = ui[lang];
+const types: Record<string, string> = research.types;
 const meta: Record<string, Partial<Publication>> = publicationsMeta;
-const publicationsData: Publication[] = rawPublications.map((pub) => ({
+const publications: Publication[] = rawPublications.map((pub) => ({
   ...pub,
-  ...(meta[normalize(pub.title)] ?? {}),
+  ...meta[pub.title.trim().toLowerCase().replace(/\s+/g, ' ')],
 }));
-
-const typeColors: Record<string, string> = {
-  'M.Sc. Thesis': 'bg-violet-50 text-violet-600 dark:bg-violet-950/50 dark:text-violet-400',
-  'B.Sc. Thesis': 'bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400',
-  'Journal Article': 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400',
-  Conference: 'bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400',
-};
+const citations = publications.reduce((sum, pub) => sum + (pub.citations ?? 0), 0);
 ---
 
-<section id="research" class="border-t border-slate-100 py-24 dark:border-slate-800/60">
-  <div class="mx-auto max-w-6xl px-6">
-    <p class="section-heading reveal">{t.sections.research}</p>
-
-    <!-- Interests -->
-    <div class="reveal mb-14">
-      <h2 class="mb-4 text-sm font-medium text-slate-700 dark:text-slate-300">
-        {t.sections.interests}
-      </h2>
-      <div class="flex flex-wrap gap-2">
+<section id="research" class="section">
+  <div class="heading">
+    <h2>{sections.research}</h2>
+    <div class="flex flex-wrap gap-x-6 gap-y-2">
+      {
+        [social.scholar, social.researchGate].map(({ href, label }) => (
+          <a class="outbound" href={href} target="_blank" rel="noopener noreferrer">
+            {label} <Arrow />
+          </a>
+        ))
+      }
+    </div>
+  </div>
+  <div class="grid items-start gap-10 md:grid-cols-[1fr_2fr]">
+    <div>
+      <p class="text-lg font-medium tracking-tight">{research.degree}</p>
+      <p class="copy">UFRGS</p>
+      <dl class="my-7 flex flex-wrap gap-8">
         {
-          interestsData.map((interest) => (
-            <span class="rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-              {interest[lang]}
-            </span>
+          [
+            [research.publications, publications.length],
+            [research.citations, citations],
+          ].map(([label, value]) => (
+            <div class="flex flex-col-reverse">
+              <dt class="mono">{label}</dt>
+              <dd class="text-4xl font-medium tracking-tight">{value}</dd>
+            </div>
           ))
         }
-      </div>
+      </dl>
+      <details>
+        <summary>{research.interests}</summary>
+        <p class="copy text-sm">{interests.map((item) => item[lang]).join(' · ')}</p>
+      </details>
     </div>
-
-    <!-- Publications -->
     <div>
-      <h2 class="reveal mb-6 text-sm font-medium text-slate-700 dark:text-slate-300">
-        {t.sections.publications}
-      </h2>
-      <div class="reveal-stagger space-y-4">
-        {
-          publicationsData.map((pub) => (
-            <article class="card-hover group rounded-xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-900/50">
-              <div class="flex items-start justify-between gap-4">
-                <div class="min-w-0 flex-1">
-                  <div class="mb-2 flex flex-wrap items-center gap-2">
-                    <span
-                      class={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold ${typeColors[pub.type] ?? 'bg-slate-100 text-slate-600'}`}
-                    >
-                      {t.publications.types[pub.type as keyof typeof t.publications.types] ??
-                        pub.type}
-                    </span>
-                    <span class="inline-flex items-center rounded-md bg-slate-300 px-2 py-0.5 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-500">
-                      {pub.year}
-                    </span>
-                    {pub.citations ? (
-                      <span class="inline-flex items-center rounded-md bg-slate-200 px-2 py-0.5 text-xs text-slate-500 dark:bg-slate-800 dark:text-slate-500">
-                        {pub.citations} {t.publications.citations}
-                      </span>
-                    ) : null}
-                  </div>
-
-                  {pub.url ? (
-                    <a
-                      href={pub.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="text-sm font-medium leading-snug text-slate-900 underline-offset-2 transition-colors duration-150 hover:underline group-hover:text-accent-600 dark:text-slate-100 dark:group-hover:text-accent-400"
-                    >
-                      {pub.title}
+      {
+        publications.map((pub) => (
+          <article>
+            <p class="mono">
+              {pub.year} · {types[pub.type] ?? pub.type}
+              {pub.citations ? ` · ${research.citations} ${pub.citations}` : ''}
+            </p>
+            <h3>
+              {pub.url ? (
+                <a href={pub.url} target="_blank" rel="noopener noreferrer">
+                  {pub.title} <Arrow />
+                </a>
+              ) : (
+                pub.title
+              )}
+            </h3>
+            <p class="copy text-sm">{pub.authors.join(', ')}</p>
+            <p class="copy text-sm">
+              {pub.venueUrl ? (
+                <a href={pub.venueUrl} target="_blank" rel="noopener noreferrer">
+                  {pub.venue}
+                </a>
+              ) : (
+                pub.venue
+              )}
+              {pub.advisor && (
+                <span>
+                  {' '}
+                  · {research.advisor}{' '}
+                  {pub.advisorUrl ? (
+                    <a href={pub.advisorUrl} target="_blank" rel="noopener noreferrer">
+                      {pub.advisor}
                     </a>
                   ) : (
-                    <p class="text-sm font-medium leading-snug text-slate-900 dark:text-slate-100">
-                      {pub.title}
-                    </p>
+                    pub.advisor
                   )}
-
-                  <p class="mt-1.5 text-xs text-slate-400 dark:text-slate-500">
-                    {pub.authors.join(', ')}
-                  </p>
-
-                  <p class="mt-0.5 text-xs text-slate-400 dark:text-slate-500">
-                    {pub.venueUrl ? (
-                      <a
-                        href={pub.venueUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="underline decoration-slate-300 underline-offset-2 transition-colors duration-150 hover:text-accent-500 hover:decoration-accent-400 dark:decoration-slate-600 dark:hover:text-accent-400"
-                      >
-                        {pub.venue}
-                      </a>
-                    ) : (
-                      pub.venue
-                    )}
-                    {pub.advisor && (
-                      <span class="text-slate-500 dark:text-slate-600">
-                        {' '}
-                        · {t.publications.advisor}:{' '}
-                        {pub.advisorUrl ? (
-                          <a
-                            href={pub.advisorUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="underline decoration-slate-300 underline-offset-2 transition-colors duration-150 hover:text-accent-400 hover:decoration-accent-400 dark:decoration-slate-600 dark:hover:text-accent-400"
-                          >
-                            {pub.advisor}
-                          </a>
-                        ) : (
-                          pub.advisor
-                        )}
-                      </span>
-                    )}
-                  </p>
-                </div>
-
-                {pub.url && (
-                  <a
-                    href={pub.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Open ${pub.title}`}
-                    class="mt-1 flex-shrink-0 text-slate-300 transition-colors duration-150 group-hover:text-accent-500 dark:text-slate-600 dark:group-hover:text-accent-400"
-                  >
-                    <svg
-                      class="h-4 w-4"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                      />
-                    </svg>
-                  </a>
-                )}
-              </div>
-            </article>
-          ))
-        }
-      </div>
-
-      <p class="reveal mt-6 text-xs text-slate-400 dark:text-slate-500">
-        {t.sections.fullPublicationsList}
-        <a
-          href="https://scholar.google.com/citations?user=_RHtqxIAAAAJ"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="underline underline-offset-2 transition-colors duration-150 hover:text-accent-500"
-          >Google Scholar</a
-        >
-        {lang === 'en' ? ' and ' : ' e '}
-        <a
-          href="https://www.researchgate.net/profile/Francisco-Knebel"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="underline underline-offset-2 transition-colors duration-150 hover:text-accent-500"
-          >ResearchGate</a
-        >.
-      </p>
+                </span>
+              )}
+            </p>
+          </article>
+        ))
+      }
     </div>
   </div>
 </section>
+
+<style>
+  article + article {
+    border-top: 1px solid var(--line);
+    margin-top: 1.75rem;
+    padding-top: 1.75rem;
+  }
+  h3 {
+    font-size: 1.25rem;
+    margin-block: 0.5rem;
+  }
+  h3 :global(.arrow) {
+    width: 1em;
+    rotate: -45deg;
+    display: inline;
+  }
+  .mono {
+    font-size: 0.725rem;
+  }
+</style>

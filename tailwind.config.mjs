@@ -4,17 +4,9 @@ export default {
   darkMode: 'media',
   theme: {
     extend: {
-      colors: {
-        accent: {
-          50: '#eef2ff',
-          100: '#e0e7ff',
-          400: '#818cf8',
-          500: '#6366f1',
-          600: '#4f46e5',
-        },
-      },
       fontFamily: {
         sans: [
+          'Geist Variable',
           'ui-sans-serif',
           'system-ui',
           '-apple-system',
