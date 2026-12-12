@@ -34,9 +34,12 @@
     },
     "stats": {
       "title": "GitHub stats",
-      "overview": "GitHub profile and activity overview",
       "contributions": "3D contribution calendar",
-      "calendar": "Full contribution history"
+      "calendar": "Full contribution history",
+      "repositories": "Public repositories",
+      "followers": "Followers",
+      "languages": "Top languages by non-fork repository count",
+      "updated": "Updated"
     },
     "research": {
       "degrees": ["M.Sc. in Computer Science", "B.Sc. in Computer Engineering"],
@@ -93,9 +96,12 @@
     },
     "stats": {
       "title": "Estatísticas do GitHub",
-      "overview": "Resumo do perfil e da atividade no GitHub",
       "contributions": "Calendário de contribuições em 3D",
-      "calendar": "Histórico completo de contribuições"
+      "calendar": "Histórico completo de contribuições",
+      "repositories": "Repositórios públicos",
+      "followers": "Seguidores",
+      "languages": "Principais linguagens por número de repositórios, sem forks",
+      "updated": "Atualizado em"
     },
     "research": {
       "degrees": ["Mestre em Ciência da Computação", "Engenheiro da Computação"],
