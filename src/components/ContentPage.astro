@@ -8,14 +8,21 @@ interface Props {
   title: string;
   description: string;
   structuredData?: object;
+  noindex?: boolean;
   back?: { href: string; label: string };
 }
-const { lang, title, description, structuredData, back } = Astro.props;
+const { lang, title, description, structuredData, noindex, back } = Astro.props;
 ---
 
-<Layout lang={lang} title={title} description={description} structuredData={structuredData}>
+<Layout
+  lang={lang}
+  title={title}
+  description={description}
+  structuredData={structuredData}
+  noindex={noindex}
+>
   <article class="content">
-    <a class="back outbound" href={back?.href ?? homePath(lang)}>
+    <a class="back outbound" data-pagefind-ignore href={back?.href ?? homePath(lang)}>
       <Arrow />{back?.label ?? (lang === 'pt' ? 'Página inicial' : 'Home')}
     </a>
     <h1>{title}</h1>

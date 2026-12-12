@@ -88,7 +88,7 @@ const schema = structuredData ?? (paths[lang] === homePath(lang) ? person(site, 
     <a class="skip" href="#main">{ui[lang].nav.skip}</a>
     <Nav lang={lang} />
     {!noindex && <LanguageNotice lang={lang} />}
-    <main id="main" class="shell" tabindex="-1">
+    <main id="main" class="shell" tabindex="-1" data-pagefind-body={noindex ? undefined : ''}>
       <slot />
     </main>
     <Footer lang={lang} />
