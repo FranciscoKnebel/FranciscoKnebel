@@ -3,6 +3,7 @@ import type { Lang, Project } from '../types';
 import ui from '../data/ui.json';
 import projectsData from '../data/projects.json';
 import social from '../data/social.json';
+import { homePath } from '../lib/i18n';
 import Arrow from './Arrow.astro';
 
 interface Props {
@@ -10,16 +11,25 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = ui[lang].projects;
+const studies = homePath(lang) + 'projects/';
 const projects: Project[] = projectsData;
 ---
 
 <section id="projects" class="section">
   <div class="heading">
     <h2>{t.title}</h2>
-    <a class="outbound" href={social.github.href} target="_blank" rel="noopener noreferrer">
-      {t.more}
-      <Arrow />
-    </a>
+    <div class="flex flex-wrap gap-x-6">
+      <a class="outbound internal min-h-11" href={studies}>{t.studies} <Arrow /></a>
+      <a
+        class="outbound min-h-11"
+        href={social.github.href}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {t.more}
+        <Arrow />
+      </a>
+    </div>
   </div>
   {
     projects.map((project, index) => (
@@ -37,17 +47,26 @@ const projects: Project[] = projectsData;
         </div>
         <div>
           <p class="copy">{project.description[lang]}</p>
-          {project.repo && (
-            <a
-              class="outbound mt-2 text-sm"
-              href={project.repo}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t.source} <span class="sr-only">{project.name[lang]}</span>
-              <Arrow />
+          <div class="mt-1 flex flex-wrap gap-x-6 text-sm">
+            <a class="outbound internal min-h-11" href={studies + project.slug + '/'}>
+              {t.read}{' '}
+              <>
+                <span class="sr-only">{project.name[lang]}</span>
+                <Arrow />
+              </>
             </a>
-          )}
+            {project.repo && (
+              <a
+                class="outbound min-h-11"
+                href={project.repo}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t.source} <span class="sr-only">{project.name[lang]}</span>
+                <Arrow />
+              </a>
+            )}
+          </div>
         </div>
       </article>
     ))
@@ -84,6 +103,12 @@ const projects: Project[] = projectsData;
     width: 1.75rem;
     height: 1.75rem;
     rotate: -45deg;
+  }
+  .internal :global(.arrow) {
+    rotate: none;
+  }
+  .internal:hover :global(.arrow) {
+    translate: 2px 0;
   }
   article .outbound {
     position: relative;

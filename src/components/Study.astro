@@ -1,0 +1,64 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import type { Lang, Project } from '../types';
+import ui from '../data/ui.json';
+import { homePath } from '../lib/i18n';
+import ContentPage from './ContentPage.astro';
+import Arrow from './Arrow.astro';
+
+interface Props {
+  lang: Lang;
+  entry: CollectionEntry<'studies'>;
+  project?: Project;
+}
+const { lang, entry, project } = Astro.props;
+const { Content } = await render(entry);
+const t = ui[lang].projects;
+const { title, summary } = entry.data;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const repository =
+  project?.repo ?? (project?.href.startsWith('https://github.com/') ? project.href : undefined);
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': repository ? 'SoftwareSourceCode' : 'CreativeWork',
+  name: project?.name[lang] ?? title,
+  description: summary,
+  url,
+  inLanguage: lang,
+  keywords: project?.tags.join(', '),
+  contributor: {
+    '@id': new URL('/#person', Astro.site).href,
+    '@type': 'Person',
+    name: 'Francisco Knebel',
+  },
+  codeRepository: repository,
+};
+---
+
+<ContentPage
+  lang={lang}
+  title={title}
+  description={summary}
+  back={{ href: homePath(lang) + 'projects/', label: t.studies }}
+  structuredData={schema}
+>
+  {
+    project && (
+      <div class="mb-9 flex flex-wrap gap-x-7">
+        {project.href !== repository && (
+          <a class="outbound min-h-11" href={project.href}>
+            {t.visit} <Arrow />
+          </a>
+        )}
+        {repository && (
+          <a class="outbound min-h-11" href={repository}>
+            {t.source} <Arrow />
+          </a>
+        )}
+      </div>
+    )
+  }
+  <div class="prose">
+    <Content />
+  </div>
+</ContentPage>

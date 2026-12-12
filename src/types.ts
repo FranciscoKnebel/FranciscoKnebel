@@ -1,6 +1,7 @@
 export type Lang = 'en' | 'pt';
 
 export interface Project {
+  slug: string;
   name: Record<Lang, string>;
   description: Record<Lang, string>;
   tags: string[];
