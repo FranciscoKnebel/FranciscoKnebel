@@ -45,7 +45,13 @@ for (const [home, query, clear, none] of [
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme });
       const { violations } = await new AxeBuilder({ page }).include('#search-results').analyze();
-      expect(violations.map((rule) => rule.id)).toEqual([]);
+      expect(
+        violations.map(({ id, nodes }) => [
+          id,
+          nodes.map(({ target, failureSummary }) => [target, failureSummary]),
+        ]),
+        colorScheme,
+      ).toEqual([]);
     }
     expect(requests.filter((url) => url.startsWith('https:') || url.includes(query))).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
