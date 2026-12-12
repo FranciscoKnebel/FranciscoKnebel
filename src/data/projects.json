@@ -6,8 +6,7 @@
       "pt": "Configuração de reverse proxy nginx multi-domínio com apps Node.js. Suporta roteamento por domínio independente, isolamento de aplicações e HTTPS via Let's Encrypt."
     },
     "tags": ["Node.js", "Nginx", "DevOps", "JavaScript"],
-    "url": null,
-    "repo": "https://github.com/FranciscoKnebel/nginx-reverseproxy"
+    "href": "https://github.com/FranciscoKnebel/nginx-reverseproxy"
   },
   {
     "name": { "en": "UFRGS Scholarship Board", "pt": "Mural de Bolsas UFRGS" },
@@ -16,8 +15,7 @@
       "pt": "Plataforma web que conecta estudantes da UFRGS a oportunidades de bolsas em todas as áreas. Desenvolvida na IDE Empresa Júnior, se tornou o hub oficial de bolsas da universidade."
     },
     "tags": ["Web", "UFRGS", "Node.js"],
-    "url": "https://www.ufrgs.br/bolsas/",
-    "repo": null
+    "href": "https://www.ufrgs.br/bolsas/"
   },
   {
     "name": { "en": "ngx-translate-check", "pt": "ngx-translate-check" },
@@ -26,8 +24,7 @@
       "pt": "Ferramenta CLI para testar projetos Angular com ngx-translate, detectando strings i18n faltando e não utilizadas nos arquivos de tradução."
     },
     "tags": ["TypeScript", "Angular", "i18n", "CLI", "Node.js"],
-    "url": null,
-    "repo": "https://github.com/FranciscoKnebel/ngx-translate-check"
+    "href": "https://github.com/FranciscoKnebel/ngx-translate-check"
   },
   {
     "name": { "en": "gnome-provider-limits", "pt": "gnome-provider-limits" },
@@ -36,7 +33,7 @@
       "pt": "Extensão do GNOME Shell que exibe limites de sessão e semanais para CLIs de IA (Codex, Claude, OpenCode) na barra superior. Lê arquivos locais de status diretamente, sem precisar rodar comandos CLI ou abrir dashboards no navegador."
     },
     "tags": ["TypeScript", "GNOME", "AI", "Extension"],
-    "url": "https://gnome-provider-limits.franciscoknebel.com/",
+    "href": "https://gnome-provider-limits.franciscoknebel.com/",
     "repo": "https://github.com/FranciscoKnebel/gnome-provider-limits"
   }
 ]

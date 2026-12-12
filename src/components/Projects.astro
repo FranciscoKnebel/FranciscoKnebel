@@ -1,7 +1,7 @@
 ---
-import type { Lang } from '../types';
+import type { Lang, Project } from '../types';
 import ui from '../data/ui.json';
-import projects from '../data/projects.json';
+import projectsData from '../data/projects.json';
 import social from '../data/social.json';
 import Arrow from './Arrow.astro';
 
@@ -10,6 +10,7 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = ui[lang].projects;
+const projects: Project[] = projectsData;
 ---
 
 <section id="projects" class="section">
@@ -28,7 +29,7 @@ const t = ui[lang].projects;
         </span>
         <div>
           <h3>
-            <a href={project.url ?? project.repo} target="_blank" rel="noopener noreferrer">
+            <a href={project.href} target="_blank" rel="noopener noreferrer">
               {project.name[lang]} <Arrow />
             </a>
           </h3>
@@ -36,7 +37,7 @@ const t = ui[lang].projects;
         </div>
         <div>
           <p class="copy">{project.description[lang]}</p>
-          {project.url && project.repo && (
+          {project.repo && (
             <a
               class="outbound mt-2 text-sm"
               href={project.repo}

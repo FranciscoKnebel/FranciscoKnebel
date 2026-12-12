@@ -11,9 +11,9 @@ const { lang } = Astro.props;
 const { stats } = ui[lang];
 ---
 
-<details id="stats">
+<details>
   <summary>{stats.title}</summary>
-  <div class="grid items-center gap-6 pb-8 md:grid-cols-2">
+  <div id="stats" class="grid items-center gap-6 pb-8 md:grid-cols-2">
     <img src="/github-metrics.svg" alt={stats.overview} loading="lazy" />
     <img src={calendar} alt={stats.contributions} width="1280" height="850" loading="lazy" />
     <a
@@ -26,6 +26,10 @@ const { stats } = ui[lang];
 </details>
 
 <style>
+  /* A fragment inside the disclosure opens it. Leave room for its summary. */
+  #stats {
+    scroll-margin-top: 5rem;
+  }
   img {
     background: white;
     width: 100%;
