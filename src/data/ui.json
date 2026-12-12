@@ -30,7 +30,11 @@
     "projects": {
       "title": "Selected projects",
       "more": "More on GitHub",
-      "source": "Source code"
+      "source": "Source code",
+      "studies": "Case studies",
+      "read": "Read case study",
+      "visit": "Visit site",
+      "intro": "How I approached software projects and research, from scholarship listings at UFRGS to developer tools and digital twins."
     },
     "stats": {
       "title": "GitHub stats",
@@ -106,7 +110,11 @@
     "projects": {
       "title": "Projetos selecionados",
       "more": "Mais no GitHub",
-      "source": "Código-fonte"
+      "source": "Código-fonte",
+      "studies": "Estudos de caso",
+      "read": "Ler estudo de caso",
+      "visit": "Visitar site",
+      "intro": "Decisões de engenharia e pesquisa em projetos que vão do Mural de Bolsas da UFRGS a ferramentas de desenvolvimento e gêmeos digitais."
     },
     "stats": {
       "title": "Estatísticas do GitHub",

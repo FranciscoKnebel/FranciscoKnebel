@@ -1,0 +1,7 @@
+---
+import Study from '../../../components/Study.astro';
+import { studyPaths } from '../../../lib/studies';
+export const getStaticPaths = () => studyPaths('pt');
+---
+
+<Study lang="pt" {...Astro.props} />
