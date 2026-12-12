@@ -1,0 +1,27 @@
+{
+  "updatedAt": "2026-12-12T15:39:26.576Z",
+  "repositories": 90,
+  "followers": 44,
+  "languages": [
+    {
+      "name": "JavaScript",
+      "count": 29
+    },
+    {
+      "name": "HTML",
+      "count": 19
+    },
+    {
+      "name": "C",
+      "count": 11
+    },
+    {
+      "name": "TypeScript",
+      "count": 4
+    },
+    {
+      "name": "C++",
+      "count": 2
+    }
+  ]
+}
