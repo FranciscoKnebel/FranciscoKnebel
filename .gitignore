@@ -9,3 +9,8 @@ dist/
 # Python
 __pycache__/
 *.pyc
+
+# Local test output
+.lighthouseci/
+playwright-report/
+test-results/

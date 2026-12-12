@@ -18,6 +18,14 @@ export default [
   eslintConfigPrettier,
 
   {
-    ignores: ['dist/', 'node_modules/', '.worktrees/', '.astro/'],
+    ignores: [
+      'dist/',
+      'node_modules/',
+      '.worktrees/',
+      '.lighthouseci/',
+      'playwright-report/',
+      'test-results/',
+      '.astro/',
+    ],
   },
 ];
