@@ -1,0 +1,116 @@
+---
+import type { Lang, Publication } from '../types';
+import ui from '../data/ui.json';
+import Arrow from './Arrow.astro';
+interface Props {
+  lang: Lang;
+  pub: Publication;
+  bib?: string;
+}
+const { lang, pub, bib } = Astro.props;
+const { research } = ui[lang];
+const types: Record<string, string> = research.types;
+const Heading = bib ? 'h2' : 'h3';
+---
+
+<article
+  class="publication"
+  data-year={bib ? pub.year : undefined}
+  data-type={bib ? pub.type : undefined}
+  data-search={bib ? [pub.title, ...pub.authors, pub.venue].join(' ') : undefined}
+>
+  <p class="mono">
+    {pub.year} · {types[pub.type] ?? pub.type}
+    {pub.citations ? ` · ${research.citations} ${pub.citations}` : ''}
+  </p>
+  <Heading class="entry-title">
+    {
+      pub.url ? (
+        <a href={pub.url} target="_blank" rel="noopener noreferrer">
+          {pub.title} <Arrow />
+        </a>
+      ) : (
+        pub.title
+      )
+    }
+  </Heading>
+  <p class="copy text-sm">{pub.authors.join(', ')}</p>
+  <p class="copy text-sm">
+    {
+      pub.venueUrl ? (
+        <a href={pub.venueUrl} target="_blank" rel="noopener noreferrer">
+          {pub.venue}
+        </a>
+      ) : (
+        pub.venue
+      )
+    }
+    {
+      pub.advisor && (
+        <span>
+          {' '}
+          · {research.advisor}{' '}
+          {pub.advisorUrl ? (
+            <a href={pub.advisorUrl} target="_blank" rel="noopener noreferrer">
+              {pub.advisor}
+            </a>
+          ) : (
+            pub.advisor
+          )}
+        </span>
+      )
+    }
+  </p>
+  {
+    bib && (
+      <details>
+        <summary>
+          BibTeX <span class="sr-only">{pub.title}</span>
+        </summary>
+        <pre set:text={bib} />
+      </details>
+    )
+  }
+</article>
+<style>
+  .publication {
+    border-top: 1px solid var(--line);
+    padding-block: 1.75rem;
+    overflow-wrap: anywhere;
+  }
+  .entry-title {
+    font-size: 1.25rem;
+    letter-spacing: -0.025em;
+    font-weight: 550;
+    line-height: 1.25;
+    margin-block: 0.5rem;
+  }
+  .entry-title a:hover {
+    color: var(--link);
+  }
+  .entry-title :global(.arrow) {
+    width: 1em;
+    rotate: -45deg;
+    display: inline;
+  }
+  .mono {
+    font-size: 0.725rem;
+  }
+  details {
+    border: none;
+  }
+  summary {
+    width: fit-content;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding-block: 0.5rem;
+    font-size: 0.875rem;
+  }
+  pre {
+    padding: 1rem;
+    background: color-mix(in srgb, var(--line) 30%, transparent);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 0.85rem;
+  }
+</style>

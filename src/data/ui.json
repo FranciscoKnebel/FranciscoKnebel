@@ -49,16 +49,30 @@
         "M.Sc. Thesis": "M.Sc. Thesis",
         "B.Sc. Thesis": "B.Sc. Thesis",
         "Journal Article": "Journal Article",
-        "Conference": "Conference Paper"
+        "Conference": "Conference Paper",
+        "Preprint": "Preprint"
       },
       "advisor": "Advisor",
-      "citations": "Citations"
+      "citations": "Citations",
+      "all": "All publications",
+      "updated": "Citation counts from Google Scholar, updated",
+      "featured": "Most cited"
     },
     "footer": {
       "title": "Get in touch",
       "location": "Porto Alegre, Brazil",
       "source": "Source",
       "top": "Back to top"
+    },
+    "publicationsPage": {
+      "description": "Articles, conference papers, theses and preprints on digital twins, cloud and edge computing, and computer networks.",
+      "search": "Title, author or venue",
+      "type": "Type",
+      "year": "Year",
+      "any": "All",
+      "clear": "Clear filters",
+      "empty": "No publications match these filters.",
+      "download": "Download all citations (.bib)"
     }
   },
   "pt": {
@@ -111,16 +125,30 @@
         "M.Sc. Thesis": "Dissertação de Mestrado",
         "B.Sc. Thesis": "Trabalho de Conclusão de Curso",
         "Journal Article": "Artigo de periódico",
-        "Conference": "Artigo de conferência"
+        "Conference": "Artigo de conferência",
+        "Preprint": "Preprint"
       },
       "advisor": "Orientador",
-      "citations": "Citações"
+      "citations": "Citações",
+      "all": "Todas as publicações",
+      "updated": "Citações do Google Scholar, atualizadas em",
+      "featured": "Mais citadas"
     },
     "footer": {
       "title": "Vamos conversar",
       "location": "Porto Alegre, Brasil",
       "source": "Código-fonte",
       "top": "Voltar ao topo"
+    },
+    "publicationsPage": {
+      "description": "Artigos, trabalhos de conferência, dissertação, TCC e preprints sobre gêmeos digitais, computação em nuvem e de borda e redes de computadores.",
+      "search": "Título, autor ou veículo",
+      "type": "Tipo",
+      "year": "Ano",
+      "any": "Todos",
+      "clear": "Limpar filtros",
+      "empty": "Nenhuma publicação corresponde aos filtros.",
+      "download": "Baixar todas as referências (.bib)"
     }
   }
 }

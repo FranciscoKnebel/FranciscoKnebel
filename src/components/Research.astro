@@ -1,8 +1,10 @@
 ---
-import type { Lang, Publication } from '../types';
+import type { Lang } from '../types';
 import ui from '../data/ui.json';
-import rawPublications from '../data/publications.json';
-import publicationsMeta from '../data/publications-meta.json';
+import { publications, featured } from '../lib/publications';
+import { homePath } from '../lib/i18n';
+import Publication from './Publication.astro';
+import PublicationDate from './PublicationDate.astro';
 import interests from '../data/interests.json';
 import social from '../data/social.json';
 import Arrow from './Arrow.astro';
@@ -12,12 +14,9 @@ interface Props {
 }
 const { lang } = Astro.props;
 const { sections, research } = ui[lang];
-const types: Record<string, string> = research.types;
-const meta: Record<string, Partial<Publication>> = publicationsMeta;
-const publications: Publication[] = rawPublications.map((pub) => ({
-  ...pub,
-  ...meta[pub.title.trim().toLowerCase().replace(/\s+/g, ' ')],
-}));
+const theses = ['M.Sc. Thesis', 'B.Sc. Thesis'].map((type) =>
+  publications.find((pub) => pub.type === type),
+);
 const citations = publications.reduce((sum, pub) => sum + (pub.citations ?? 0), 0);
 ---
 
@@ -37,7 +36,22 @@ const citations = publications.reduce((sum, pub) => sum + (pub.citations ?? 0), 
   <div class="grid items-start gap-10 md:grid-cols-[1fr_2fr]">
     <div>
       <ul class="space-y-1 text-lg leading-snug font-medium tracking-tight text-balance">
-        {research.degrees.map((degree) => <li>{degree}</li>)}
+        {
+          research.degrees.map((degree, index) => (
+            <li>
+              {theses[index]?.url ? (
+                <a
+                  href={theses[index].url}
+                  class="underline decoration-[var(--line)] underline-offset-4 hover:text-[var(--link)]"
+                >
+                  {degree} · {theses[index].year}
+                </a>
+              ) : (
+                degree
+              )}
+            </li>
+          ))
+        }
       </ul>
       <p class="copy"><a href="https://ufrgs.br">UFRGS</a></p>
       <dl class="my-7 flex flex-wrap gap-8">
@@ -53,74 +67,20 @@ const citations = publications.reduce((sum, pub) => sum + (pub.citations ?? 0), 
           ))
         }
       </dl>
+      <PublicationDate lang={lang} />
       <details>
         <summary>{research.interests}</summary>
         <p class="copy text-sm">{interests.map((item) => item[lang]).join(' · ')}</p>
       </details>
     </div>
-    <div>
-      {
-        publications.map((pub) => (
-          <article>
-            <p class="mono">
-              {pub.year} · {types[pub.type] ?? pub.type}
-              {pub.citations ? ` · ${research.citations} ${pub.citations}` : ''}
-            </p>
-            <h3>
-              {pub.url ? (
-                <a href={pub.url} target="_blank" rel="noopener noreferrer">
-                  {pub.title} <Arrow />
-                </a>
-              ) : (
-                pub.title
-              )}
-            </h3>
-            <p class="copy text-sm">{pub.authors.join(', ')}</p>
-            <p class="copy text-sm">
-              {pub.venueUrl ? (
-                <a href={pub.venueUrl} target="_blank" rel="noopener noreferrer">
-                  {pub.venue}
-                </a>
-              ) : (
-                pub.venue
-              )}
-              {pub.advisor && (
-                <span>
-                  {' '}
-                  · {research.advisor}{' '}
-                  {pub.advisorUrl ? (
-                    <a href={pub.advisorUrl} target="_blank" rel="noopener noreferrer">
-                      {pub.advisor}
-                    </a>
-                  ) : (
-                    pub.advisor
-                  )}
-                </span>
-              )}
-            </p>
-          </article>
-        ))
-      }
+    <div id="publications">
+      <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+        <p class="mono">{research.featured}</p>
+        <a href={homePath(lang) + 'publications/'} class="outbound min-h-11"
+          >{research.all} <Arrow /></a
+        >
+      </div>
+      {featured.map((pub) => <Publication lang={lang} pub={pub} />)}
     </div>
   </div>
 </section>
-
-<style>
-  article + article {
-    border-top: 1px solid var(--line);
-    margin-top: 1.75rem;
-    padding-top: 1.75rem;
-  }
-  h3 {
-    font-size: 1.25rem;
-    margin-block: 0.5rem;
-  }
-  h3 :global(.arrow) {
-    width: 1em;
-    rotate: -45deg;
-    display: inline;
-  }
-  .mono {
-    font-size: 0.725rem;
-  }
-</style>
