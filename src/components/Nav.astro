@@ -1,4 +1,5 @@
 ---
+import { localePaths, homePath } from '../lib/i18n';
 import type { Lang } from '../types';
 import ui from '../data/ui.json';
 import Arrow from './Arrow.astro';
@@ -8,12 +9,15 @@ interface Props {
 }
 const { lang } = Astro.props;
 const { nav, sections } = ui[lang];
+const home = homePath(lang);
+const paths = localePaths(Astro.url.pathname.startsWith('/404') ? '/' : Astro.url.pathname);
+const prefix = Astro.url.pathname === home ? '' : home;
 const destinations = ['projects', 'experience', 'research', 'community', 'stats'] as const;
 ---
 
 <header>
   <nav class="shell" aria-label={nav.label}>
-    <a class="brand" href="#top" aria-label="Francisco Knebel">
+    <a class="brand" href={prefix || '#top'} aria-label="Francisco Knebel">
       <img src="/favicon.svg" width="48" height="32" alt="" />
     </a>
     <button
@@ -34,13 +38,13 @@ const destinations = ['projects', 'experience', 'research', 'community', 'stats'
       >
     </button>
     <div class="links" id="sections">
-      {destinations.map((id) => <a href={`#${id}`}>{sections[id]}</a>)}
+      {destinations.map((id) => <a href={`${prefix}#${id}`}>{sections[id]}</a>)}
     </div>
     <div class="actions">
       <div class="languages font-mono">
         <a
           lang="en"
-          href="/"
+          href={paths.en}
           hreflang="en"
           aria-label="EN (English)"
           aria-current={lang === 'en' ? 'page' : undefined}>EN</a
@@ -48,7 +52,7 @@ const destinations = ['projects', 'experience', 'research', 'community', 'stats'
         <span aria-hidden="true">/</span>
         <a
           lang="pt"
-          href="/pt/"
+          href={paths.pt}
           hreflang="pt"
           aria-label="PT (Português)"
           aria-current={lang === 'pt' ? 'page' : undefined}>PT</a
