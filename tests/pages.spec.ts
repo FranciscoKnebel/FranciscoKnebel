@@ -8,7 +8,7 @@ const routes = globSync('**/*.html', { cwd: 'dist' }).map(
 
 for (const route of routes) {
   test(`accessible layout and anchors on ${route}`, async ({ page }) => {
-    await page.route('https://**', (route) => route.abort());
+    await page.route(/^https:/, (route) => route.abort());
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto(route);
     await expect(page.locator('h1')).toHaveCount(1);

@@ -7,7 +7,7 @@ import { localePaths } from '../src/lib/i18n';
 test('sharing assets and metadata use the active language and current identity', async ({
   page,
 }) => {
-  await page.route('https://**', (route) => route.abort());
+  await page.route(/^https:/, (route) => route.abort());
   const base = 'https://franciscoknebel.com';
   const sitemap = readFileSync('dist/sitemap-0.xml', 'utf8');
   expect(readFileSync('dist/robots.txt', 'utf8')).toContain(base + '/sitemap-index.xml');
@@ -46,7 +46,7 @@ test('sharing assets and metadata use the active language and current identity',
 });
 
 test('404 offers both home pages and stays out of the index', async ({ page }) => {
-  await page.route('https://**', (route) => route.abort());
+  await page.route(/^https:/, (route) => route.abort());
   await page.goto('/404.html');
   await expect(page).toHaveTitle('Page not found | Francisco Knebel');
   await expect(page.locator('main a[href="/pt/"]')).toBeVisible();

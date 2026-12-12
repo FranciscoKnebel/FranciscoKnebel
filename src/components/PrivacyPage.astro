@@ -1,0 +1,93 @@
+---
+import ContentPage from './ContentPage.astro';
+import type { Lang } from '../types';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const pt = lang === 'pt';
+---
+
+<ContentPage
+  lang={lang}
+  title={pt ? 'Privacidade' : 'Privacy'}
+  description={pt
+    ? 'Você pode navegar por todo o site com o Google Analytics desativado.'
+    : 'You can use the entire site with Google Analytics turned off.'}
+>
+  <div class="prose">
+    <h2>Google Analytics</h2>
+    <p>
+      {
+        pt
+          ? 'O Analytics vem desativado. Se você permitir, o Google poderá usar cookies para contar visitas e identificar as páginas acessadas. Desativar a opção interrompe a coleta futura. Para apagar cookies já gravados, use as configurações do navegador.'
+          : 'Analytics is off by default. If you enable it, Google may use cookies to count visits and record which pages you open. Turning it off stops future collection. You can clear existing cookies in your browser settings.'
+      }
+    </p>
+    <button type="button" id="analytics" aria-pressed="false" hidden>
+      Google Analytics
+      <span class="on" aria-hidden="true">{pt ? 'Ativado' : 'On'}</span>
+      <span class="off" aria-hidden="true">{pt ? 'Desativado' : 'Off'}</span>
+    </button>
+    <noscript
+      ><p>
+        {
+          pt
+            ? 'Sem JavaScript, o Analytics permanece desativado.'
+            : 'Without JavaScript, analytics stays off.'
+        }
+      </p></noscript
+    >
+    <p role="status" id="temporary-choice" hidden>
+      {
+        pt
+          ? 'Seu navegador bloqueou o armazenamento. A escolha vale apenas para esta página.'
+          : 'Your browser blocked storage. This choice applies to the current page only.'
+      }
+    </p>
+    <h2>{pt ? 'Preferências no navegador' : 'Browser preferences'}</h2>
+    <p>
+      {
+        pt
+          ? 'O site guarda suas escolhas de idioma e de Analytics no armazenamento local deste navegador. Você pode mudar o idioma pelo menu e rever a permissão aqui. Limpar os dados do site restaura as preferências iniciais.'
+          : 'This site saves your language and analytics choices in local storage in this browser. Use the menu to change languages and this page to change your analytics preference. Clearing site data restores the defaults.'
+      }
+    </p>
+    <h2>{pt ? 'Hospedagem e links externos' : 'Hosting and external links'}</h2>
+    <p>
+      {
+        pt
+          ? 'O GitHub Pages hospeda o site, as fontes e as imagens. Ao abrir links externos, aplicam-se as práticas de cada serviço.'
+          : 'GitHub Pages hosts this site, including its fonts and images. External links take you to services with their own privacy practices.'
+      }
+    </p>
+    <p>
+      <a
+        href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+        >{pt ? 'Privacidade do GitHub' : 'GitHub privacy'}</a
+      > · <a href="https://policies.google.com/privacy"
+        >{pt ? 'Privacidade do Google' : 'Google privacy'}</a
+      >
+    </p>
+  </div>
+</ContentPage>
+<style>
+  button:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding: 0.75rem 1.1rem;
+    border-radius: 2rem;
+    border: 1px solid var(--ink);
+    font-weight: 500;
+  }
+  button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  button[aria-pressed='false'] .on,
+  button[aria-pressed='true'] .off {
+    display: none;
+  }
+</style>
