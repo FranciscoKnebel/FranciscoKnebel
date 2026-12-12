@@ -16,3 +16,4 @@ mostracinemissoes2024dia2.html
 dist/
 node_modules/
 .astro/
+.worktrees/
