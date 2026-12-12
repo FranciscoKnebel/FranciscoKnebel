@@ -29,6 +29,7 @@ const title = pageTitle
   ? pageTitle + ' | Francisco Knebel'
   : ui[lang].meta.title + ' | ' + ui[lang].hero.role;
 const site = Astro.site!;
+const revision = process.env.BUILD_REVISION;
 const paths = localePaths(Astro.url.pathname);
 const canonical = new URL(paths[lang], site).href;
 const alternates = { ...paths, 'x-default': paths.en };
@@ -44,6 +45,7 @@ const schema = structuredData ?? (paths[lang] === homePath(lang) ? person(site, 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <meta name="author" content="Francisco Knebel" />
+    {revision && <meta name="build-revision" content={revision} />}
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f8f5" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161614" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
