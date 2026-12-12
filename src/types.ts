@@ -1,5 +1,13 @@
 export type Lang = 'en' | 'pt';
 
+export interface Project {
+  name: Record<Lang, string>;
+  description: Record<Lang, string>;
+  tags: string[];
+  href: string;
+  repo?: string;
+}
+
 export interface Publication {
   title: string;
   type: string;

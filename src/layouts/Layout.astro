@@ -1,6 +1,7 @@
 ---
 import type { Lang } from '../types';
 import ui from '../data/ui.json';
+import '@fontsource-variable/geist';
 import '../styles/global.css';
 
 interface Props {
@@ -19,7 +20,7 @@ const alternates = [
 ---
 
 <!doctype html>
-<html lang={lang} class="scroll-smooth">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -38,7 +39,12 @@ const alternates = [
     <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-80D0XB0GGG"></script>
     <script>
-      window.dataLayer = window.dataLayer || [];
+      declare global {
+        interface Window {
+          dataLayer: unknown[];
+        }
+      }
+      window.dataLayer ??= [];
       function gtag(...args: unknown[]) {
         window.dataLayer.push(args);
       }
@@ -46,26 +52,8 @@ const alternates = [
       gtag('config', 'G-80D0XB0GGG');
     </script>
   </head>
-  <body class="bg-white font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+  <body id="top">
+    <a class="skip" href="#main">{ui[lang].nav.skip}</a>
     <slot />
-
-    <script>
-      // Intersection Observer for scroll-triggered reveals
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('visible');
-              observer.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.08, rootMargin: '-40px 0px' },
-      );
-
-      document.querySelectorAll('.reveal, .reveal-stagger').forEach((el) => {
-        observer.observe(el);
-      });
-    </script>
   </body>
 </html>
