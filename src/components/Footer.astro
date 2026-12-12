@@ -2,7 +2,7 @@
 import type { Lang } from '../types';
 import ui from '../data/ui.json';
 import social from '../data/social.json';
-import { privacyPaths } from '../lib/i18n';
+import { privacyPaths, homePath } from '../lib/i18n';
 import Arrow from './Arrow.astro';
 
 interface Props {
@@ -30,6 +30,8 @@ const { footer } = ui[lang];
   </div>
   <div class="credits">
     <span>© {new Date().getFullYear()} Francisco Knebel · {footer.location}</span>
+    <a class="outbound" href={homePath(lang) + 'projects/'}>{ui[lang].projects.studies}</a>
+    <a class="outbound" href={homePath(lang) + 'publications/'}>{ui[lang].research.publications}</a>
     <a class="outbound" href={privacyPaths[lang]}
       >{lang === 'pt' ? 'Privacidade e Analytics' : 'Privacy and analytics'}</a
     >

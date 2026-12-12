@@ -1,5 +1,6 @@
 [
   {
+    "slug": "nginx-reverseproxy",
     "name": { "en": "nginx-reverseproxy", "pt": "nginx-reverseproxy" },
     "description": {
       "en": "Multidomain nginx reverse proxy setup using Node.js apps. Supports independent domain routing, app isolation, and HTTPS via Let's Encrypt.",
@@ -9,6 +10,7 @@
     "href": "https://github.com/FranciscoKnebel/nginx-reverseproxy"
   },
   {
+    "slug": "mural-de-bolsas",
     "name": { "en": "UFRGS Scholarship Board", "pt": "Mural de Bolsas UFRGS" },
     "description": {
       "en": "Web platform connecting UFRGS students with scholarship opportunities across all areas of study. Developed at IDE Junior Enterprise, the platform became the official UFRGS scholarship hub used university-wide.",
@@ -18,6 +20,7 @@
     "href": "https://www.ufrgs.br/bolsas/"
   },
   {
+    "slug": "ngx-translate-check",
     "name": { "en": "ngx-translate-check", "pt": "ngx-translate-check" },
     "description": {
       "en": "CLI tool to test Angular projects using ngx-translate, detecting missing and unused i18n strings across translation files.",
@@ -27,10 +30,11 @@
     "href": "https://github.com/FranciscoKnebel/ngx-translate-check"
   },
   {
+    "slug": "gnome-provider-limits",
     "name": { "en": "gnome-provider-limits", "pt": "gnome-provider-limits" },
     "description": {
-      "en": "GNOME Shell extension that displays session and weekly rate limits for AI coding CLIs (Codex, Claude, OpenCode) in the top bar. Reads local status files directly, with no need to run CLI commands or open browser dashboards.",
-      "pt": "Extensão do GNOME Shell que exibe limites de sessão e semanais para CLIs de IA (Codex, Claude, OpenCode) na barra superior. Lê arquivos locais de status diretamente, sem precisar rodar comandos CLI ou abrir dashboards no navegador."
+      "en": "GNOME Shell extension that shows usage limits for coding assistants in the top bar. It combines provider APIs and local data so you can check usage without opening separate dashboards.",
+      "pt": "Extensão do GNOME Shell que mostra os limites de uso de assistentes de programação na barra superior. Combina APIs dos provedores e dados locais para consultar o uso sem abrir vários painéis."
     },
     "tags": ["TypeScript", "GNOME", "AI", "Extension"],
     "href": "https://gnome-provider-limits.franciscoknebel.com/",

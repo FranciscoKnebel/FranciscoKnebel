@@ -1,0 +1,62 @@
+---
+import type { Lang } from '../types';
+import { studies } from '../lib/studies';
+import { homePath } from '../lib/i18n';
+import ui from '../data/ui.json';
+import ContentPage from './ContentPage.astro';
+import Arrow from './Arrow.astro';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const home = homePath(lang);
+const { sections, projects } = ui[lang];
+const entries = await studies(lang);
+---
+
+<ContentPage
+  lang={lang}
+  title={projects.studies}
+  description={projects.intro}
+  back={{ href: home + '#projects', label: sections.projects }}
+>
+  <ul>
+    {
+      entries.map(({ slug, entry }) => (
+        <li>
+          <a href={home + 'projects/' + slug + '/'}>
+            <h2>
+              {entry.data.title}
+              <Arrow />
+            </h2>
+            <p class="copy">{entry.data.summary}</p>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</ContentPage>
+<style>
+  li {
+    border-top: 1px solid var(--line);
+  }
+  li a {
+    display: block;
+    padding-block: 2rem;
+  }
+  li a:hover h2 {
+    color: var(--link);
+  }
+  h2 {
+    margin-bottom: 0.8rem;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    font-size: clamp(1.5rem, 2.7vw, 2rem);
+    letter-spacing: -0.03em;
+  }
+  h2 :global(.arrow) {
+    flex-shrink: 0;
+  }
+</style>
