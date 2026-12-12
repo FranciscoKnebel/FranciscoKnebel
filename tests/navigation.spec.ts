@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
-  await page.route('https://**', (route) => route.abort());
+  await page.route(/^https:/, (route) => route.abort());
 });
 
 for (const home of ['/', '/pt/']) {

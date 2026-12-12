@@ -31,7 +31,7 @@ test('only non-fork repositories with a primary language contribute to the list'
 });
 
 test('the stats anchor reveals the local calendar in both themes', async ({ page }) => {
-  await page.route('https://**', (route) => route.abort());
+  await page.route(/^https:/, (route) => route.abort());
   await page.goto('/pt/');
   await page.locator('#sections a[href="#stats"]').click();
   await expect(page.locator('#stats time')).toBeVisible();

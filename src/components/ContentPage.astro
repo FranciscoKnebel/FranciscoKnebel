@@ -1,0 +1,57 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Arrow from './Arrow.astro';
+import type { Lang } from '../types';
+import { homePath } from '../lib/i18n';
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  structuredData?: object;
+  back?: { href: string; label: string };
+}
+const { lang, title, description, structuredData, back } = Astro.props;
+---
+
+<Layout lang={lang} title={title} description={description} structuredData={structuredData}>
+  <article class="content">
+    <a class="back outbound" href={back?.href ?? homePath(lang)}>
+      <Arrow />{back?.label ?? (lang === 'pt' ? 'Página inicial' : 'Home')}
+    </a>
+    <h1>{title}</h1>
+    <p class="copy intro">{description}</p>
+    <slot />
+  </article>
+</Layout>
+<style>
+  .content {
+    max-width: 52rem;
+    padding-block: clamp(1rem, 4vw, 4rem) clamp(4rem, 7vw, 7rem);
+    margin: auto;
+    overflow-wrap: anywhere;
+  }
+  .back {
+    min-height: 2.75rem;
+    font-size: 0.94rem;
+  }
+  .back :global(.arrow) {
+    rotate: 180deg;
+  }
+  .back:hover :global(.arrow) {
+    translate: -2px 0;
+  }
+  h1 {
+    margin-block: 1.5rem 1rem;
+    font-size: clamp(2.6rem, 6vw, 5.5rem);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    font-weight: 610;
+    text-wrap: balance;
+  }
+  .intro {
+    max-width: 42rem;
+    margin-bottom: 2.75rem;
+    font-size: clamp(1.08rem, 1.7vw, 1.35rem);
+    letter-spacing: -0.02em;
+  }
+</style>

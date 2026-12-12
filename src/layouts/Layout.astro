@@ -4,6 +4,7 @@ import ui from '../data/ui.json';
 import '@fontsource-variable/geist';
 import '../styles/global.css';
 
+import LanguageNotice from '../components/LanguageNotice.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { localePaths, homePath } from '../lib/i18n';
@@ -79,25 +80,14 @@ const schema = structuredData ?? (paths[lang] === homePath(lang) ? person(site, 
     }
     <title>{title}</title>
 
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-80D0XB0GGG"></script>
     <script>
-      declare global {
-        interface Window {
-          dataLayer: unknown[];
-        }
-      }
-      window.dataLayer ??= [];
-      function gtag(...args: unknown[]) {
-        window.dataLayer.push(args);
-      }
-      gtag('js', new Date());
-      gtag('config', 'G-80D0XB0GGG');
+      import '../lib/analytics';
     </script>
   </head>
   <body id="top">
     <a class="skip" href="#main">{ui[lang].nav.skip}</a>
     <Nav lang={lang} />
+    {!noindex && <LanguageNotice lang={lang} />}
     <main id="main" class="shell" tabindex="-1">
       <slot />
     </main>
