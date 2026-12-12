@@ -9,6 +9,10 @@ export const publications: Publication[] = raw
   .map((p) => ({ ...p, ...overrides[titleKey(p.title)] }))
   .sort((a, b) => b.year - a.year || a.title.localeCompare(b.title, 'en'));
 
+export const theses = ['M.Sc. Thesis', 'B.Sc. Thesis'].map((type) =>
+  publications.find((pub) => pub.type === type),
+);
+
 export const featured = [...publications]
   .sort((a, b) => (b.citations ?? 0) - (a.citations ?? 0))
   .slice(0, 3);
