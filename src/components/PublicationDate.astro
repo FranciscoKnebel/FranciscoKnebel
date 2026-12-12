@@ -1,0 +1,24 @@
+---
+import type { Lang } from '../types';
+import { lastSync } from '../lib/publications';
+import ui from '../data/ui.json';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+{
+  lastSync && (
+    <p class="copy my-4 text-sm">
+      {ui[lang].research.updated}{' '}
+      <time datetime={lastSync.toISOString()}>
+        {lastSync.toLocaleDateString(lang === 'pt' ? 'pt-BR' : 'en', {
+          dateStyle: 'long',
+          timeZone: 'UTC',
+        })}
+      </time>
+      .
+    </p>
+  )
+}
