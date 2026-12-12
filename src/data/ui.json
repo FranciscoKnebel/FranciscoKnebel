@@ -12,7 +12,10 @@
     "hero": {
       "role": "Software engineer & researcher",
       "work": "I build distributed systems at",
-      "research": "and research digital twins and computer networks at",
+      "and": "and",
+      "research": "research",
+      "topics": "digital twins and computer networks",
+      "services": "Explore my services at",
       "projects": "View projects"
     },
     "sections": {
@@ -36,7 +39,7 @@
       "calendar": "Full contribution history"
     },
     "research": {
-      "degree": "M.Sc. in Computer Science",
+      "degrees": ["M.Sc. in Computer Science", "B.Sc. in Computer Engineering"],
       "interests": "Research interests",
       "publications": "Publications",
       "types": {
@@ -68,7 +71,10 @@
     "hero": {
       "role": "Engenheiro de software e pesquisador",
       "work": "Desenvolvo sistemas distribuídos na",
-      "research": "e pesquiso gêmeos digitais e redes de computadores na",
+      "and": "e",
+      "research": "pesquiso",
+      "topics": "gêmeos digitais e redes de computadores",
+      "services": "Conheça meus serviços em",
       "projects": "Ver projetos"
     },
     "sections": {
@@ -92,7 +98,7 @@
       "calendar": "Histórico completo de contribuições"
     },
     "research": {
-      "degree": "Mestre em Ciência da Computação",
+      "degrees": ["Mestre em Ciência da Computação", "Engenheiro da Computação"],
       "interests": "Interesses de pesquisa",
       "publications": "Publicações",
       "types": {

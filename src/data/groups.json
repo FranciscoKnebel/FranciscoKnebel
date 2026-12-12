@@ -1,6 +1,6 @@
 [
   {
-    "name": "Open Digital Twin",
+    "name": { "en": "Open Digital Twin", "pt": "Open Digital Twin" },
     "url": "https://github.com/Open-Digital-Twin",
     "avatar": "https://avatars.githubusercontent.com/u/64329177?s=80&v=4",
     "description": {
@@ -9,7 +9,7 @@
     }
   },
   {
-    "name": "Computer Networks UFRGS",
+    "name": { "en": "Computer Networks UFRGS", "pt": "Computer Networks UFRGS" },
     "url": "http://networks.inf.ufrgs.br",
     "avatar": "https://avatars.githubusercontent.com/u/3741590?s=80&v=4",
     "description": {
@@ -18,16 +18,16 @@
     }
   },
   {
-    "name": "IDE Junior Enterprise",
+    "name": { "en": "IDE Junior Enterprise", "pt": "Empresa Júnior IDE" },
     "url": "https://www.idejr.com.br",
     "avatar": "https://avatars.githubusercontent.com/u/17241356?s=80&v=4",
     "description": {
       "en": "Junior enterprise in computer science at UFRGS.",
-      "pt": "Empresa júnior de ciência da computação da UFRGS."
+      "pt": "Empresa júnior de computação da UFRGS."
     }
   },
   {
-    "name": "Dawntech",
+    "name": { "en": "Dawntech", "pt": "Dawntech" },
     "url": "https://dawntech.dev",
     "avatar": "https://avatars.githubusercontent.com/u/23394280?s=80&v=4",
     "description": {

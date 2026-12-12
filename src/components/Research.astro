@@ -36,8 +36,10 @@ const citations = publications.reduce((sum, pub) => sum + (pub.citations ?? 0), 
   </div>
   <div class="grid items-start gap-10 md:grid-cols-[1fr_2fr]">
     <div>
-      <p class="text-lg font-medium tracking-tight">{research.degree}</p>
-      <p class="copy">UFRGS</p>
+      <ul class="space-y-1 text-lg leading-snug font-medium tracking-tight text-balance">
+        {research.degrees.map((degree) => <li>{degree}</li>)}
+      </ul>
+      <p class="copy"><a href="https://ufrgs.br">UFRGS</a></p>
       <dl class="my-7 flex flex-wrap gap-8">
         {
           [

@@ -15,12 +15,15 @@ const { hero } = ui[lang];
 <section id="about" aria-labelledby="name">
   <div>
     <p class="role mono">{hero.role}</p>
-    <h1 id="name">Francisco<br />Knebel<span aria-hidden="true">.</span></h1>
+    <h1 id="name">Francisco<br />Knebel</h1>
     <p class="bio">
       {hero.work}{' '}
       <a href="https://dawntech.dev">Dawntech</a>{' '}
-      {hero.research}{' '}
-      <a href="https://ufrgs.br">UFRGS</a>.
+      {hero.and}{' '}
+      <a href="#research">{hero.research}</a>{' '}
+      {hero.topics}.{' '}
+      {hero.services}{' '}
+      <a href={social.business.href}>{social.business.label}</a>.
     </p>
     <div class="actions">
       <a class="primary" href="#projects">{hero.projects} <Arrow /></a>
@@ -73,10 +76,6 @@ const { hero } = ui[lang];
     letter-spacing: -0.043em;
     font-weight: 610;
     line-height: 0.94;
-  }
-  h1 span {
-    margin-left: 0.03em;
-    color: var(--accent);
   }
   .bio {
     max-width: 28em;

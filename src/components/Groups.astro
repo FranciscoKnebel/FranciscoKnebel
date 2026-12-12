@@ -20,7 +20,7 @@ const { lang } = Astro.props;
         <article>
           <h3>
             <a class="outbound" href={group.url} target="_blank" rel="noopener noreferrer">
-              {group.name} <Arrow />
+              {group.name[lang]} <Arrow />
             </a>
           </h3>
           <p class="copy mt-2">{group.description[lang]}</p>
