@@ -11,6 +11,8 @@ permissions:
 
 jobs:
   quality:
+    env:
+      BUILD_REVISION: ${{ github.sha }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -44,7 +46,7 @@ jobs:
         run: npm run build
 
       - name: Save both CVs for review
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: cv
           path: dist/cv/*.pdf

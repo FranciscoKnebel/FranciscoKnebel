@@ -38,3 +38,41 @@ for (const route of routes) {
     }
   });
 }
+
+test('internal links and their fragments resolve across the built site', async ({
+  page,
+  baseURL,
+}) => {
+  const localFiles = new Set(globSync('**/*', { cwd: 'dist' }).map((file) => '/' + file));
+  const targets = new Map<string, Set<string>>();
+  const references: Array<[string, string]> = [];
+  await page.route(/^https:/, (route) => route.abort());
+  for (const path of routes) {
+    await page.goto(path);
+    const info = await page.evaluate(() => ({
+      ids: Array.from(document.querySelectorAll('[id]'), (el) => el.id),
+      links: Array.from(
+        document.querySelectorAll<HTMLAnchorElement>(
+          'a[href],link[rel=alternate],link[rel=canonical]',
+        ),
+        (el) => el.href,
+      ),
+    }));
+    targets.set(path, new Set(info.ids));
+    for (const href of info.links) references.push([path, href]);
+  }
+  const errors = [];
+  for (const [from, href] of references) {
+    const url = new URL(href);
+    if (![new URL(baseURL!).origin, 'https://franciscoknebel.com'].includes(url.origin)) continue;
+    const ids = targets.get(url.pathname);
+    if (
+      ids
+        ? url.hash && !ids.has(decodeURIComponent(url.hash.slice(1)))
+        : !localFiles.has(url.pathname)
+    ) {
+      errors.push({ from, href });
+    }
+  }
+  expect(errors).toEqual([]);
+});
