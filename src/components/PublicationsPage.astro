@@ -33,7 +33,7 @@ const kinds = [...new Set(publications.map((pub) => pub.type))];
     download="francisco-knebel.bib">{t.download}</a
   >
   <PublicationDate lang={lang} />
-  <fieldset id="filters" hidden>
+  <fieldset id="filters" hidden data-pagefind-ignore>
     <legend class="sr-only">{lang === 'pt' ? 'Filtrar publicações' : 'Filter publications'}</legend>
     <label>{t.search}<input type="search" name="query" /></label>
     <label

@@ -8,6 +8,7 @@ export default defineConfig({
   site: 'https://franciscoknebel.com',
   integrations: [
     sitemap({
+      filter: (url) => !new URL(url).pathname.endsWith('/search/'),
       i18n: { defaultLocale: 'en', locales: { en: 'en', pt: 'pt' } },
       serialize(item) {
         if (Object.values(privacyPaths).includes(new URL(item.url).pathname)) {

@@ -84,6 +84,20 @@
       "print": "Print",
       "education": "Education",
       "papers": "Selected publications"
+    },
+    "search": {
+      "title": "Search this site",
+      "intro": "Find projects, publications and experience in English. Your search stays in this browser.",
+      "label": "Search term",
+      "submit": "Search",
+      "clear": "Clear",
+      "loading": "Searching...",
+      "none": "No results found.",
+      "error": "Search is unavailable. Use the links below.",
+      "single": "result",
+      "plural": "results",
+      "browse": "Explore the portfolio",
+      "noscript": "Enable JavaScript to search or use the links below."
     }
   },
   "pt": {
@@ -171,6 +185,20 @@
       "print": "Imprimir",
       "education": "Formação",
       "papers": "Publicações selecionadas"
+    },
+    "search": {
+      "title": "Buscar no site",
+      "intro": "Encontre projetos, publicações e experiências em português. A busca acontece neste navegador.",
+      "label": "Termo de busca",
+      "submit": "Buscar",
+      "clear": "Limpar",
+      "loading": "Buscando...",
+      "none": "Nenhum resultado encontrado.",
+      "error": "A busca está indisponível. Use os links abaixo.",
+      "single": "resultado",
+      "plural": "resultados",
+      "browse": "Explorar o portfólio",
+      "noscript": "Para buscar, ative o JavaScript ou use os links abaixo."
     }
   }
 }
