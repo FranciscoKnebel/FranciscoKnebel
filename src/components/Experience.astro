@@ -1,4 +1,6 @@
 ---
+import Arrow from './Arrow.astro';
+import { homePath } from '../lib/i18n';
 import type { Lang } from '../types';
 import ui from '../data/ui.json';
 import experiences from '../data/experiences.json';
@@ -13,7 +15,10 @@ const years = new Date().getFullYear() - 2014;
 <section id="experience" class="section">
   <div class="heading">
     <h2>{ui[lang].sections.experience}</h2>
-    <p class="mono">{years}+ {ui[lang].sections.years}</p>
+    <div class="flex flex-wrap items-center gap-x-6">
+      <p class="mono">{years}+ {ui[lang].sections.years}</p>
+      <a class="outbound min-h-11" href={homePath(lang) + 'cv/'}>{ui[lang].cv.title} <Arrow /></a>
+    </div>
   </div>
   {
     experiences.map((exp) => (
@@ -41,6 +46,9 @@ const years = new Date().getFullYear() - 2014;
 </section>
 
 <style>
+  .heading :global(.arrow) {
+    rotate: none;
+  }
   summary {
     display: grid;
     grid-template-columns: 22% 32% 1fr auto;

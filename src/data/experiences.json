@@ -10,7 +10,11 @@
       "pt": "Engenheiro líder em projetos de clientes corporativos. Tomo decisões de arquitetura, defino a direção técnica e ainda boto a mão na massa no código dos sistemas distribuídos que entregamos."
     },
     "tags": ["Node.js", "TypeScript", "Cloud", "Architecture"],
-    "current": true
+    "current": true,
+    "summary": {
+      "en": "I lead the design and implementation of distributed systems for enterprise clients, from architecture decisions to production code.",
+      "pt": "Lidero o desenvolvimento de sistemas distribuídos para clientes corporativos, das decisões de arquitetura à implementação."
+    }
   },
   {
     "role": {
@@ -26,7 +30,11 @@
       "pt": "Em 2024, passei a atuar também como CIO, mantendo meu trabalho de engenharia de software. Lidero a equipe de engenharia, defino a estratégia de tecnologia da Dawntech e acompanho os sistemas que operamos para clientes corporativos."
     },
     "tags": ["Node.js", "TypeScript", "Python", "DevOps", "Cloud", "Architecture", "Leadership"],
-    "current": true
+    "current": true,
+    "summary": {
+      "en": "Alongside my engineering work, I lead the team, set technical priorities and oversee the systems we operate for clients.",
+      "pt": "Em paralelo à engenharia, lidero a equipe, defino as prioridades de tecnologia e acompanho a operação dos sistemas dos clientes."
+    }
   },
   {
     "role": { "en": "Software Engineer", "pt": "Engenheiro de Software" },
@@ -39,7 +47,11 @@
       "pt": "Backend em sistemas corporativos de e-commerce e ERP para clientes do varejo. A stack é Python e JavaScript em cima de bancos SQL e NoSQL."
     },
     "tags": ["Python", "JavaScript", "E-commerce", "ERP", "SQL", "NoSQL"],
-    "current": true
+    "current": true,
+    "summary": {
+      "en": "I develop backends for retail e-commerce and ERP systems using Python, JavaScript, SQL and NoSQL databases.",
+      "pt": "Desenvolvo o backend de sistemas de e-commerce e ERP para o varejo com Python, JavaScript e bancos de dados SQL e NoSQL."
+    }
   },
   {
     "role": { "en": "Researcher & M.Sc. Student", "pt": "Pesquisador & Aluno de Mestrado" },
@@ -52,7 +64,11 @@
       "pt": "Pesquisei redes de computadores, computação em nuvem e computação de borda. No projeto <a href=\"https://www.petwin.org/\" target=\"_blank\" rel=\"noopener noreferrer\">PeTWIN</a>, integrei o grupo de <a href=\"https://www.petwin.org/system-and-deployment-architecture/\" target=\"_blank\" rel=\"noopener noreferrer\">arquitetura e implantação de sistemas</a>, que estudou gêmeos digitais para a produção de petróleo. Veja minha dissertação e meus artigos na seção <a href=\"#research\">Pesquisa</a>.\n\nA maior parte do tempo de engenharia foi no <a href=\"https://jems3.sbc.org.br/\" target=\"_blank\" rel=\"noopener\">JEMS 3 (Journal and Event Management System)</a>, plataforma para gerenciar submissões, revisões por pares e notificações de conferências acadêmicas. O trabalho fez parte do projeto 'Novo Método para Avaliação de Contestações de Projetos da Lei de Informática'."
     },
     "tags": ["Digital Twins", "Cloud Computing", "Computer Networks", "Research"],
-    "current": false
+    "current": false,
+    "summary": {
+      "en": "I studied digital twins for oil production with PeTWIN and worked on JEMS 3, a platform for academic submissions and peer review.",
+      "pt": "Estudei gêmeos digitais para a produção de petróleo no PeTWIN e trabalhei no JEMS 3, uma plataforma para submissões acadêmicas e revisão por pares."
+    }
   },
   {
     "role": { "en": "Software Developer", "pt": "Desenvolvedor de Software" },
@@ -65,6 +81,10 @@
       "pt": "Usei três chapéus na empresa júnior da universidade: programador, gerente de projetos e gerente de qualidade. Entreguei aplicações web e sistemas sob medida para clientes, incluindo o <a href=\"https://ufrgs.br/bolsas\" target=\"_blank\" rel=\"noopener\">Mural de Bolsas</a>, que a UFRGS depois adotou como plataforma oficial de bolsas."
     },
     "tags": ["JavaScript", "Node.js", "Angular", "Web Development", "PHP"],
-    "current": false
+    "current": false,
+    "summary": {
+      "en": "I developed web applications and managed projects and quality. My work included the scholarship board later adopted by UFRGS.",
+      "pt": "Desenvolvi aplicações web e atuei na gestão de projetos e de qualidade. Participei do Mural de Bolsas, adotado pela UFRGS como plataforma oficial."
+    }
   }
 ]

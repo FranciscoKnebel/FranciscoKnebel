@@ -77,6 +77,13 @@
       "clear": "Clear filters",
       "empty": "No publications match these filters.",
       "download": "Download all citations (.bib)"
+    },
+    "cv": {
+      "title": "Curriculum vitae",
+      "download": "Download PDF",
+      "print": "Print",
+      "education": "Education",
+      "papers": "Selected publications"
     }
   },
   "pt": {
@@ -157,6 +164,13 @@
       "clear": "Limpar filtros",
       "empty": "Nenhuma publicação corresponde aos filtros.",
       "download": "Baixar todas as referências (.bib)"
+    },
+    "cv": {
+      "title": "Currículo",
+      "download": "Baixar PDF",
+      "print": "Imprimir",
+      "education": "Formação",
+      "papers": "Publicações selecionadas"
     }
   }
 }

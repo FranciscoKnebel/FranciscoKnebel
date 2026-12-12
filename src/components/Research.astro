@@ -1,7 +1,7 @@
 ---
 import type { Lang } from '../types';
 import ui from '../data/ui.json';
-import { publications, featured } from '../lib/publications';
+import { publications, featured, theses } from '../lib/publications';
 import { homePath } from '../lib/i18n';
 import Publication from './Publication.astro';
 import PublicationDate from './PublicationDate.astro';
@@ -14,9 +14,6 @@ interface Props {
 }
 const { lang } = Astro.props;
 const { sections, research } = ui[lang];
-const theses = ['M.Sc. Thesis', 'B.Sc. Thesis'].map((type) =>
-  publications.find((pub) => pub.type === type),
-);
 const citations = publications.reduce((sum, pub) => sum + (pub.citations ?? 0), 0);
 ---
 

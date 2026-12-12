@@ -43,6 +43,13 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Save both CVs for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: cv
+          path: dist/cv/*.pdf
+          if-no-files-found: error
+
       - name: Validate HTML
         run: npm run validate:html
 
