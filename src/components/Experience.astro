@@ -24,8 +24,10 @@ const years = new Date().getFullYear() - 2014;
           <span class="job">{exp.role[lang]}</span>
         </summary>
         <div class="copy">
-          <p set:html={exp.description[lang]} />
-          <p class="mt-3 text-sm">{exp.tags.join(' · ')}</p>
+          {exp.description[lang].split('\n\n').map((paragraph) => (
+            <p class="mb-3" set:html={paragraph} />
+          ))}
+          <p class="text-sm">{exp.tags.join(' · ')}</p>
           <p class="mt-1 text-sm">
             <a href={exp.companyUrl} target="_blank" rel="noopener noreferrer">
               {exp.company}
@@ -55,7 +57,7 @@ const years = new Date().getFullYear() - 2014;
   .copy {
     margin-left: calc(22% + 1rem);
     max-width: 43rem;
-    padding-bottom: 2rem;
+    padding-block: 0.5rem 2rem;
   }
   @media (max-width: 54rem) {
     summary {
