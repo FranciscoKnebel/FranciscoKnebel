@@ -68,6 +68,7 @@ const destinations = ['projects', 'experience', 'research', 'community', 'stats'
     menu.setAttribute('aria-expanded', 'false');
   }
 
+  window.matchMedia('(max-width: 58rem)').addEventListener('change', close);
   menu.addEventListener('click', () => {
     menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'));
   });
