@@ -81,6 +81,7 @@ const destinations = ['projects', 'experience', 'research', 'community', 'stats'
   });
   nav.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+      event.preventDefault();
       close();
       menu.focus();
     }

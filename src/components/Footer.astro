@@ -2,6 +2,7 @@
 import type { Lang } from '../types';
 import ui from '../data/ui.json';
 import social from '../data/social.json';
+import { privacyPaths } from '../lib/i18n';
 import Arrow from './Arrow.astro';
 
 interface Props {
@@ -15,7 +16,7 @@ const { footer } = ui[lang];
   <div class="section">
     <h2>{footer.title}</h2>
     <a class="email outbound" href="mailto:contato@franciscoknebel.com"
-      >contato@franciscoknebel.com <Arrow /></a
+      >contato@<wbr />franciscoknebel.com <Arrow /></a
     >
     <div class="flex flex-wrap gap-x-7 gap-y-3">
       {
@@ -29,6 +30,9 @@ const { footer } = ui[lang];
   </div>
   <div class="credits">
     <span>© {new Date().getFullYear()} Francisco Knebel · {footer.location}</span>
+    <a class="outbound" href={privacyPaths[lang]}
+      >{lang === 'pt' ? 'Privacidade e Analytics' : 'Privacy and analytics'}</a
+    >
     <a
       class="outbound"
       href="https://github.com/FranciscoKnebel/FranciscoKnebel"
