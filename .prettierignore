@@ -17,3 +17,8 @@ dist/
 node_modules/
 .astro/
 .worktrees/
+
+# Local test output
+.lighthouseci/
+playwright-report/
+test-results/

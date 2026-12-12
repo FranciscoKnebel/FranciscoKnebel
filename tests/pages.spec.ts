@@ -1,0 +1,40 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { globSync } from 'node:fs';
+
+const routes = globSync('**/*.html', { cwd: 'dist' }).map(
+  (file) => '/' + file.replace(/index\.html$/, ''),
+);
+
+for (const route of routes) {
+  test(`accessible layout and anchors on ${route}`, async ({ page }) => {
+    await page.route('https://**', (route) => route.abort());
+    await page.setViewportSize({ width: 320, height: 900 });
+    await page.goto(route);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('main#main[tabindex="-1"]')).toHaveCount(1);
+    await expect(page.locator('a.skip')).toHaveAttribute('href', '#main');
+    const missing = await page
+      .locator('a[href^="#"]')
+      .evaluateAll((links) =>
+        links
+          .map((a) => a.getAttribute('href')!.slice(1))
+          .filter((id) => !document.getElementById(decodeURIComponent(id))),
+      );
+    expect(missing).toEqual([]);
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      await page.evaluate(async (open) => {
+        document.querySelectorAll('details').forEach((el) => {
+          el.open = open;
+        });
+        await document.fonts.ready;
+      }, colorScheme === 'dark');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        320,
+      );
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.target)])).toEqual([]);
+    }
+  });
+}
