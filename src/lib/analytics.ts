@@ -17,7 +17,10 @@ function gtag(..._args: unknown[]) {
   window.dataLayer.push(arguments);
 }
 
+// Keep the search form private even when analytics is enabled elsewhere.
+const noindex = document.querySelector('meta[name="robots"][content="noindex"]');
 function apply(enabled: boolean) {
+  if (noindex) return;
   window[disabled] = !enabled;
   const control = document.querySelector<HTMLButtonElement>('#analytics');
   control?.setAttribute('aria-pressed', String(enabled));

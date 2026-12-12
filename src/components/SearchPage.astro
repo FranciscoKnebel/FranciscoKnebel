@@ -1,0 +1,124 @@
+---
+import ContentPage from './ContentPage.astro';
+import type { Lang } from '../types';
+import ui from '../data/ui.json';
+import { homePath } from '../lib/i18n';
+import Arrow from './Arrow.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const home = homePath(lang);
+const { search: t, projects, research, cv, sections } = ui[lang];
+const links = [
+  [home + '#projects', sections.projects],
+  [home + 'projects/', projects.studies],
+  [home + 'publications/', research.publications],
+  [home + 'cv/', cv.title],
+];
+---
+
+<ContentPage lang={lang} title={t.title} description={t.intro} noindex>
+  <form role="search" data-labels={JSON.stringify(t)} hidden>
+    <label for="site-query">{t.label}</label>
+    <input type="search" id="site-query" maxlength="200" autocomplete="off" />
+    <button type="submit">{t.submit}</button>
+    <button type="reset">{t.clear}</button>
+  </form>
+  <p class="copy mt-5" role="status" aria-atomic="true"></p>
+  <ol id="search-results"></ol>
+  <noscript><p class="copy">{t.noscript}</p></noscript>
+  <section>
+    <h2>{t.browse}</h2>
+    <div class="flex flex-wrap gap-x-7">
+      {
+        links.map(([path, label]) => (
+          <a class="outbound min-h-11" href={path}>
+            {label} <Arrow />
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</ContentPage>
+
+<!-- Pagefind builds its entry point after the Astro bundle. -->
+<script is:inline type="module" src="/site-search.js"></script>
+
+<style>
+  form:not([hidden]) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem 1rem;
+  }
+  label {
+    flex-basis: 100%;
+    font-weight: 540;
+  }
+  input,
+  button {
+    min-height: 2.9rem;
+  }
+  input {
+    min-width: 0;
+    flex: 1;
+    padding: 0.6rem 0.85rem;
+    color: var(--ink);
+    border: 1px solid var(--muted);
+    border-radius: 0.35rem;
+  }
+  button {
+    font-weight: 510;
+    padding-inline: 0.45rem;
+  }
+  button[type='submit'] {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 2rem;
+    padding-inline: 1.55rem;
+  }
+  button[type='submit']:hover {
+    background: var(--link);
+  }
+  button[type='reset']:hover {
+    color: var(--link);
+  }
+  #search-results :global(li),
+  section {
+    border-top: 1px solid var(--line);
+    margin-top: 1.6rem;
+    padding-top: 1.6rem;
+  }
+  h2,
+  #search-results :global(h2) {
+    font-size: clamp(1.4rem, 3vw, 1.8rem);
+    letter-spacing: -0.03em;
+    margin-bottom: 0.6rem;
+  }
+  #search-results :global(mark) {
+    background: transparent;
+    color: var(--link);
+    font-weight: 650;
+  }
+  #search-results :global(a) {
+    display: block;
+    /* Switch text and background together when the system theme changes. */
+    transition: none;
+  }
+  #search-results :global(a:hover h2) {
+    color: var(--link);
+  }
+  section {
+    margin-top: 3.5rem;
+  }
+  section :global(.arrow) {
+    rotate: none;
+  }
+  @media (max-width: 40rem) {
+    input {
+      flex-basis: 100%;
+    }
+  }
+</style>
