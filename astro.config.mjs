@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   site: 'https://franciscoknebel.com',
-  integrations: [sitemap()],
+  integrations: [sitemap({ i18n: { defaultLocale: 'en', locales: { en: 'en', pt: 'pt' } } })],
   vite: { plugins: [tailwindcss()] },
   i18n: {
     defaultLocale: 'en',
