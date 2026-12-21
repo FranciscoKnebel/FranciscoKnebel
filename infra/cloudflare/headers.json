@@ -1,0 +1,35 @@
+{
+  "ref": "franciscoknebel_security_headers",
+  "description": "franciscoknebel.com - Security headers and CSP for static portfolio, Pagefind and optional GA4",
+  "expression": "(http.host eq \"franciscoknebel.com\")",
+  "action": "rewrite",
+  "action_parameters": {
+    "headers": {
+      "Strict-Transport-Security": {
+        "operation": "set",
+        "value": "max-age=31536000"
+      },
+      "X-Content-Type-Options": {
+        "operation": "set",
+        "value": "nosniff"
+      },
+      "Referrer-Policy": {
+        "operation": "set",
+        "value": "strict-origin-when-cross-origin"
+      },
+      "Permissions-Policy": {
+        "operation": "set",
+        "value": "camera=(), geolocation=(), microphone=()"
+      },
+      "X-Frame-Options": {
+        "operation": "set",
+        "value": "DENY"
+      },
+      "Content-Security-Policy": {
+        "operation": "set",
+        "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.googletagmanager.com; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+      }
+    }
+  },
+  "enabled": true
+}

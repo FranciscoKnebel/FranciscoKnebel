@@ -1,0 +1,18 @@
+{
+  "ref": "franciscoknebel_immutable_assets",
+  "description": "franciscoknebel.com - 1-year immutable cache for hashed assets in /_astro/",
+  "expression": "(http.host eq \"franciscoknebel.com\" and starts_with(http.request.uri.path, \"/_astro/\"))",
+  "action": "set_cache_settings",
+  "action_parameters": {
+    "cache": true,
+    "edge_ttl": {
+      "mode": "override_origin",
+      "default": 31536000
+    },
+    "browser_ttl": {
+      "mode": "override_origin",
+      "default": 31536000
+    }
+  },
+  "enabled": true
+}

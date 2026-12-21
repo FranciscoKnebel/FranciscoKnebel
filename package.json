@@ -22,6 +22,9 @@
     "prepare": "husky",
     "check": "astro check",
     "campanha": "node scripts/campanha.mjs",
+    "verificar:https": "node scripts/verificar-https.mjs",
+    "verificar:cabecalhos": "node scripts/verificar-cabecalhos.mjs",
+    "verificar:publicacao": "node scripts/verificar-publicacao.mjs",
     "validate:html": "html-validate \"dist/**/*.html\"",
     "pretest": "npm run build",
     "test": "playwright test"
