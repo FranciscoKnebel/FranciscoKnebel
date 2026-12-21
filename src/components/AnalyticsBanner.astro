@@ -1,0 +1,174 @@
+---
+import type { Lang } from '../types';
+import { locales, pagePath, type ContentGroup } from '../lib/routes';
+
+interface Props {
+  measurementId: string;
+  lang: Lang;
+  contentGroup: ContentGroup;
+}
+
+const { measurementId, lang, contentGroup } = Astro.props;
+const pt = lang === 'pt';
+
+const copy = pt
+  ? {
+      title: 'Analytics opcional',
+      notice:
+        'Com o seu consentimento, usamos Google Analytics sem recursos de anúncios para medir visitas, cliques em projetos e contato, categoria de contato, downloads (CV e BibTeX) e formato de citação copiado.',
+      more: 'Detalhes de privacidade',
+      data: 'Antes do aceite ou após recusa, nenhuma requisição é enviada ao Google e nenhum cookie é gravado. Texto digitado no rascunho de contato e buscas locais permanecem apenas no navegador. O consentimento expira em 180 dias e pode ser revogado a qualquer momento.',
+      policy: 'Ler política de privacidade',
+      google: 'Como o Google usa dados',
+      accept: 'Aceitar',
+      keep: 'Manter ativo',
+      decline: 'Recusar',
+      revoke: 'Revogar',
+    }
+  : {
+      title: 'Optional analytics',
+      notice:
+        'With your consent, we use Google Analytics without ad features to measure visits, project and contact clicks, selected contact category, CV and BibTeX downloads, and copied citation format.',
+      more: 'Privacy details',
+      data: 'Before acceptance or after refusal, no request is sent to Google and no cookies are set. Typed contact draft text and local searches stay in your browser only. Consent expires after 180 days and can be revoked at any time.',
+      policy: 'Read privacy policy',
+      google: 'How Google uses data',
+      accept: 'Accept',
+      keep: 'Keep active',
+      decline: 'Decline',
+      revoke: 'Revoke',
+    };
+---
+
+<aside
+  id="analytics-banner"
+  data-analytics={measurementId}
+  data-content-group={contentGroup}
+  aria-labelledby="analytics-banner-title"
+  data-pagefind-ignore
+  hidden
+>
+  <div class="inner shell">
+    <div class="summary-block">
+      <h2 id="analytics-banner-title">{copy.title}</h2>
+      <p class="copy text-sm">{copy.notice}</p>
+      <details>
+        <summary>{copy.more}</summary>
+        <p class="copy text-sm">{copy.data}</p>
+        <p class="copy text-sm">
+          <a href={pagePath('privacy', lang)}>{copy.policy}</a> ·{' '}
+          <a
+            href={`https://policies.google.com/technologies/partner-sites?hl=${locales[lang]}`}
+            rel="noopener noreferrer"
+            target="_blank">{copy.google}</a
+          >
+        </p>
+      </details>
+    </div>
+    <div class="actions">
+      <button type="button" class="decline-btn" data-decline data-revoke={copy.revoke}>
+        {copy.decline}
+      </button>
+      <button type="button" class="accept-btn" data-accept data-keep={copy.keep}>
+        {copy.accept}
+      </button>
+    </div>
+  </div>
+</aside>
+
+<script>
+  import { initAnalytics } from '../lib/analytics';
+  if (import.meta.env.PUBLIC_GA_MEASUREMENT_ID) initAnalytics();
+</script>
+
+<style>
+  aside {
+    position: sticky;
+    bottom: 0;
+    z-index: 6;
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -0.4rem 1.5rem color-mix(in srgb, var(--ink) 8%, transparent);
+    max-height: 80dvh;
+    overflow: auto;
+  }
+
+  /* Keep keyboard focus visible above the consent banner. */
+  :global(body:has(:focus-visible)) aside:not(:focus-within) {
+    position: static;
+  }
+
+  .inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2.5rem;
+    padding-block: 1rem;
+  }
+
+  .summary-block {
+    max-width: 44rem;
+    min-width: 0;
+  }
+
+  h2 {
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+
+  details {
+    border: 0;
+    margin-top: 0.35rem;
+  }
+
+  summary {
+    padding-block: 0.35rem;
+    font-size: 0.875rem;
+    width: fit-content;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    flex-shrink: 0;
+  }
+
+  button {
+    min-height: 2.75rem;
+    padding: 0.5rem 1.1rem;
+    border-radius: 2rem;
+    border: 1px solid var(--ink);
+    font-size: 0.9rem;
+    font-weight: 540;
+  }
+
+  .accept-btn {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .accept-btn:hover {
+    background: var(--link);
+    border-color: var(--link);
+  }
+
+  .decline-btn:hover {
+    border-color: var(--link);
+    color: var(--link);
+  }
+
+  @media (max-width: 52rem) {
+    .inner {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .actions {
+      justify-content: flex-start;
+    }
+  }
+</style>

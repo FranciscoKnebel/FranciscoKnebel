@@ -4,10 +4,19 @@ import ui from '../data/ui.json';
 import geistLatinUrl from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 
+import AnalyticsBanner from '../components/AnalyticsBanner.astro';
 import LanguageNotice from '../components/LanguageNotice.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
-import { alternateLinks, homePath, localePaths, ogCardPath, ogLocales } from '../lib/i18n';
+import {
+  alternateLinks,
+  contentGroupForPath,
+  homePath,
+  localePaths,
+  ogCardPath,
+  ogLocales,
+} from '../lib/i18n';
+import { validMeasurementId } from '../lib/ga4';
 import { homeGraph, jsonLd } from '../lib/structured-data';
 
 interface Props {
@@ -39,6 +48,8 @@ const imageAlt = pageTitle
   : 'Francisco Knebel · ' + ui[lang].hero.role;
 const schema =
   structuredData ?? (paths[lang] === homePath(lang) ? homeGraph(site, lang) : undefined);
+const gaMeasurementId = validMeasurementId(import.meta.env.PUBLIC_GA_MEASUREMENT_ID);
+const contentGroup = contentGroupForPath(Astro.url.pathname);
 ---
 
 <!doctype html>
@@ -91,6 +102,7 @@ const schema =
       <style is:inline>
         #filters,
         #print-cv,
+        #analytics,
         button[data-copy-email] {
           display: none !important;
         }
@@ -107,10 +119,6 @@ const schema =
         }
       </style>
     </noscript>
-
-    <script>
-      import '../lib/analytics';
-    </script>
   </head>
   <body id="top">
     <a class="skip" href="#main">{ui[lang].nav.skip}</a>
@@ -119,6 +127,11 @@ const schema =
     <main id="main" class="shell" tabindex="-1" data-pagefind-body={noindex ? undefined : ''}>
       <slot />
     </main>
-    <Footer lang={lang} />
+    <Footer lang={lang} analyticsEnabled={Boolean(gaMeasurementId && !noindex)} />
+    {
+      gaMeasurementId && !noindex && (
+        <AnalyticsBanner measurementId={gaMeasurementId} lang={lang} contentGroup={contentGroup} />
+      )
+    }
   </body>
 </html>

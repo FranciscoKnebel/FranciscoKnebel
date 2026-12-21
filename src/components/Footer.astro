@@ -8,8 +8,9 @@ import ContactTriage from './ContactTriage.astro';
 
 interface Props {
   lang: Lang;
+  analyticsEnabled?: boolean;
 }
-const { lang } = Astro.props;
+const { lang, analyticsEnabled = false } = Astro.props;
 const { footer } = ui[lang];
 const pt = lang === 'pt';
 const copyLabel = pt ? 'Copiar e-mail' : 'Copy email';
@@ -67,6 +68,20 @@ const copyManual = pt
     <a class="outbound" href={privacyPaths[lang]}
       >{lang === 'pt' ? 'Privacidade e Analytics' : 'Privacy and analytics'}</a
     >
+    {
+      analyticsEnabled && (
+        <button
+          type="button"
+          class="outbound cookie-settings"
+          aria-controls="analytics-banner"
+          aria-expanded="false"
+          hidden
+          data-pagefind-ignore
+        >
+          {pt ? 'Preferências de cookies' : 'Cookie settings'}
+        </button>
+      )
+    }
     <a
       class="outbound"
       href="https://github.com/FranciscoKnebel/FranciscoKnebel"

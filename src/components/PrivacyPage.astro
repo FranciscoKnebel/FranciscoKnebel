@@ -1,5 +1,6 @@
 ---
 import ContentPage from './ContentPage.astro';
+import { validMeasurementId } from '../lib/ga4';
 import { pagePath } from '../lib/routes';
 import { privacyGraph } from '../lib/structured-data';
 import type { Lang } from '../types';
@@ -8,6 +9,7 @@ interface Props {
 }
 const { lang } = Astro.props;
 const pt = lang === 'pt';
+const analyticsConfigured = Boolean(validMeasurementId(import.meta.env.PUBLIC_GA_MEASUREMENT_ID));
 const title = pt ? 'Privacidade' : 'Privacy';
 const description = pt
   ? 'Você pode navegar por todo o site com o Google Analytics desativado.'
@@ -24,48 +26,58 @@ const schema = privacyGraph(
 <ContentPage lang={lang} title={title} description={description} structuredData={schema}>
   <div class="prose">
     <h2>Google Analytics</h2>
-    <p>
-      {
-        pt
-          ? 'O Analytics vem desativado. Se você permitir, o Google poderá usar cookies para contar visitas e identificar as páginas acessadas. Desativar a opção interrompe a coleta futura. Para apagar cookies já gravados, use as configurações do navegador.'
-          : 'Analytics is off by default. If you enable it, Google may use cookies to count visits and record which pages you open. Turning it off stops future collection. You can clear existing cookies in your browser settings.'
-      }
-    </p>
-    <button type="button" id="analytics" aria-pressed="false" hidden>
-      Google Analytics
-      <span class="on" aria-hidden="true">{pt ? 'Ativado' : 'On'}</span>
-      <span class="off" aria-hidden="true">{pt ? 'Desativado' : 'Off'}</span>
-    </button>
-    <noscript
-      ><p>
-        {
-          pt
-            ? 'Sem JavaScript, o Analytics permanece desativado.'
-            : 'Without JavaScript, analytics stays off.'
-        }
-      </p></noscript
-    >
-    <p role="status" id="temporary-choice" hidden>
-      {
-        pt
-          ? 'Seu navegador bloqueou o armazenamento. A escolha vale apenas para esta página.'
-          : 'Your browser blocked storage. This choice applies to the current page only.'
-      }
-    </p>
+    {
+      analyticsConfigured ? (
+        <>
+          <p>
+            {pt
+              ? 'O Analytics vem desativado por padrão. Antes do aceite ou após recusa, nenhuma requisição é feita ao Google e nenhum cookie é gravado. Se você permitir, registramos apenas visitas, cliques em projetos e contato, categoria escolhida no construtor de e-mail, downloads de CV/BibTeX e formato de citação copiado, sem sinais de anúncio e sem enviar textos digitados ou buscas locais. Os cookies têm limite de 90 dias, o consentimento expira em 180 dias e a revogação interrompe a coleta imediatamente e remove os cookies _ga.'
+              : 'Analytics is off by default. Before acceptance or after refusal, no request is sent to Google and no cookies are set. If you opt in, we measure only page visits, project and contact clicks, the chosen contact category, CV/BibTeX downloads, and copied citation format, without advertising signals and without sending typed text or local search queries. Cookies are limited to 90 days, consent expires after 180 days, and revoking stops collection immediately and removes _ga cookies.'}
+          </p>
+          <button type="button" id="analytics" aria-pressed="false">
+            Google Analytics
+            <span class="on" aria-hidden="true">
+              {pt ? 'Ativado' : 'On'}
+            </span>
+            <span class="off" aria-hidden="true">
+              {pt ? 'Desativado' : 'Off'}
+            </span>
+          </button>
+          <noscript>
+            <p>
+              {pt
+                ? 'Sem JavaScript, o Analytics permanece desativado.'
+                : 'Without JavaScript, analytics stays off.'}
+            </p>
+          </noscript>
+          <p role="status" id="temporary-choice" hidden>
+            {pt
+              ? 'Seu navegador bloqueou o armazenamento. A escolha vale apenas para esta página.'
+              : 'Your browser blocked storage. This choice applies to the current page only.'}
+          </p>
+        </>
+      ) : (
+        <p>
+          {pt
+            ? 'O Google Analytics está desativado nesta publicação do site. Nenhuma requisição é enviada a serviços de medição e nenhum cookie analítico é gravado.'
+            : 'Google Analytics is disabled in this site build. No requests are sent to analytics services and no analytics cookies are set.'}
+        </p>
+      )
+    }
     <h2>{pt ? 'Preferências no navegador' : 'Browser preferences'}</h2>
     <p>
       {
         pt
-          ? 'O site guarda suas escolhas de idioma e de Analytics no armazenamento local deste navegador. Você pode mudar o idioma pelo menu e rever a permissão aqui. Limpar os dados do site restaura as preferências iniciais.'
-          : 'This site saves your language and analytics choices in local storage in this browser. Use the menu to change languages and this page to change your analytics preference. Clearing site data restores the defaults.'
+          ? 'O site guarda sua escolha de idioma e, quando o Analytics estiver ativo, sua preferência de consentimento no armazenamento local deste navegador. Você pode mudar o idioma pelo menu e rever a permissão pelo rodapé ou por esta página. Limpar os dados do site restaura as preferências iniciais.'
+          : 'This site saves your language choice and, when analytics is configured, your consent preference in local storage in this browser. Use the menu to change languages and the footer or this page to review your preference. Clearing site data restores the defaults.'
       }
     </p>
     <h2>{pt ? 'Hospedagem e links externos' : 'Hosting and external links'}</h2>
     <p>
       {
         pt
-          ? 'O GitHub Pages hospeda o site, as fontes e as imagens. Ao abrir links externos, aplicam-se as práticas de cada serviço.'
-          : 'GitHub Pages hosts this site, including its fonts and images. External links take you to services with their own privacy practices.'
+          ? 'O site é publicado de forma estática no GitHub Pages (com entrega via Cloudflare) com fontes e imagens locais. Ao abrir links externos, aplicam-se as práticas de cada serviço.'
+          : 'This static site is hosted on GitHub Pages (delivered via Cloudflare) with local fonts and images. External links take you to services with their own privacy practices.'
       }
     </p>
     <p>

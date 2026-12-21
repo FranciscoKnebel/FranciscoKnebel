@@ -35,7 +35,11 @@ const schema = studiesCollectionGraph(
     {
       entries.map(({ slug, entry }) => (
         <li>
-          <a href={home + 'projects/' + slug + '/'}>
+          <a
+            href={home + 'projects/' + slug + '/'}
+            data-project-slug={slug}
+            data-link-position="studies"
+          >
             <h2>
               {entry.data.title}
               <Arrow />
