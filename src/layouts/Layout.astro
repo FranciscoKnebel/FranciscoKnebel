@@ -1,7 +1,7 @@
 ---
 import type { Lang } from '../types';
 import ui from '../data/ui.json';
-import '@fontsource-variable/geist';
+import geistLatinUrl from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 
 import LanguageNotice from '../components/LanguageNotice.astro';
@@ -56,6 +56,7 @@ const schema =
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" as="font" type="font/woff2" href={geistLatinUrl} crossorigin />
     {
       noindex ? (
         <meta name="robots" content="noindex" />
@@ -85,6 +86,27 @@ const schema =
       )
     }
     <title>{title}</title>
+
+    <noscript>
+      <style>
+        #filters,
+        #print-cv,
+        button[data-copy-email] {
+          display: none !important;
+        }
+        @media (max-width: 58rem) {
+          header {
+            position: static !important;
+          }
+          #menu {
+            display: none !important;
+          }
+          #sections {
+            display: flex !important;
+          }
+        }
+      </style>
+    </noscript>
 
     <script>
       import '../lib/analytics';

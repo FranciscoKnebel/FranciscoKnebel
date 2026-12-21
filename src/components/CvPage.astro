@@ -27,7 +27,7 @@ const schema = cvGraph(Astro.site!, lang, new URL(pagePath('cv', lang), Astro.si
       <a class="outbound" href={cv.pdf} download data-cv-download={lang}
         >{t.cv.download} <Arrow /></a
       >
-      <button type="button" id="print-cv" hidden>{t.cv.print}</button>
+      <button type="button" id="print-cv">{t.cv.print}</button>
     </div>
     <h1>{cv.name}<span class="sr-only"> · {cv.label}</span></h1>
     <p class="copy">{cv.role} · {cv.location}</p>
@@ -36,7 +36,6 @@ const schema = cvGraph(Astro.site!, lang, new URL(pagePath('cv', lang), Astro.si
       <button
         type="button"
         class="cv-copy-btn"
-        hidden
         data-pagefind-ignore
         data-copy-email
         data-local={cvEmailLocal}
@@ -81,7 +80,6 @@ const schema = cvGraph(Astro.site!, lang, new URL(pagePath('cv', lang), Astro.si
 
 <script>
   const print = document.querySelector<HTMLButtonElement>('#print-cv')!;
-  print.hidden = false;
   print.addEventListener('click', () => window.print());
 </script>
 

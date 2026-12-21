@@ -51,7 +51,14 @@ const updated = new Intl.DateTimeFormat(lang === 'pt' ? 'pt-BR' : 'en', {
     <div>
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset={night} />
-        <img src={calendar} alt={stats.contributions} width="1280" height="850" loading="lazy" />
+        <img
+          src={calendar}
+          alt={stats.contributions}
+          width="1280"
+          height="850"
+          loading="lazy"
+          decoding="async"
+        />
       </picture>
       <a
         class="outbound mt-2 text-sm"

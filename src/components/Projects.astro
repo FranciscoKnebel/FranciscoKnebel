@@ -82,6 +82,9 @@ const projects: Project[] = projectsData;
     padding: 2rem 4rem 2rem 0;
     border-top: 1px solid var(--line);
   }
+  article > div {
+    min-width: 0;
+  }
   .mono {
     margin-top: 0.3rem;
   }
@@ -115,7 +118,7 @@ const projects: Project[] = projectsData;
   }
   @media (max-width: 54rem) {
     article {
-      grid-template-columns: auto 1fr;
+      grid-template-columns: auto minmax(0, 1fr);
       gap: 0.85rem 1rem;
       padding: 1.6rem 0;
     }
