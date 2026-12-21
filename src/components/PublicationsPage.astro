@@ -62,6 +62,8 @@ const kinds = [...new Set(publications.map((pub) => pub.type))];
   {publications.map((pub, i) => <Publication lang={lang} pub={pub} bib={bibliography[i].entry} />)}
 </ContentPage>
 <script>
+  import { initCitationTools } from '../lib/citations';
+
   const filters = document.querySelector<HTMLFieldSetElement>('#filters')!;
   const query = filters.querySelector('input')!;
   const kind = filters.querySelector<HTMLSelectElement>('[name="kind"]')!;
@@ -96,6 +98,7 @@ const kinds = [...new Set(publications.map((pub) => pub.type))];
   window.addEventListener('pageshow', filter);
   filters.hidden = false;
   filter();
+  initCitationTools();
 </script>
 <style>
   fieldset:not([hidden]) {

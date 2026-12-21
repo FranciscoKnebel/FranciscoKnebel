@@ -1,0 +1,320 @@
+---
+import type { Lang } from '../types';
+import social from '../data/social.json';
+import Arrow from './Arrow.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const pt = lang === 'pt';
+
+const copy = pt
+  ? {
+      summary: 'Montar um e-mail estruturado',
+      checklistTitle: 'O que ajuda a responder mais rápido:',
+      checklist: [
+        'Assunto principal (engenharia, pesquisa/palestra, open-source ou consultoria).',
+        'Contexto breve do projeto, convite ou dúvida técnica.',
+        'Prazo esperado ou link de referência, se houver.',
+        'Não inclua senhas, chaves de API, CPF ou dados de cartão na mensagem.',
+      ],
+      formLegend: 'Tema do contato',
+      topics: [
+        { id: 'engineering', label: 'Engenharia / arquitetura' },
+        { id: 'research', label: 'Pesquisa / palestra / banca' },
+        { id: 'opensource', label: 'Open-source / projetos' },
+        { id: 'consulting', label: 'Consultoria / serviços' },
+      ],
+      consultingNote: 'Para demandas comerciais de software ou suporte de TI, veja também',
+      contextLabel: 'Contexto e objetivo',
+      contextPlaceholder: 'Ex.: convite para palestra sobre gêmeos digitais em outubro...',
+      referenceLabel: 'Prazo ou link de referência (opcional)',
+      referencePlaceholder: 'Ex.: prazo até 15/06 ou link do evento/repositório',
+      previewHeading: 'Rascunho gerado localmente no navegador',
+      emptyNote: 'Preencha o contexto ou a referência para montar o rascunho do e-mail.',
+      warning:
+        'Detectamos possível dado sensível (CPF, cartão ou credencial). Remova antes de copiar ou enviar.',
+      copyDraft: 'Copiar rascunho',
+      copySuccess: 'Rascunho copiado.',
+      copyManual: 'Rascunho selecionado. Use Ctrl+C ou Cmd+C para copiar.',
+      openEmail: 'Abrir no e-mail',
+      clear: 'Limpar',
+      subjectPrefix: 'Contato via franciscoknebel.com',
+      labelTopic: 'Tema',
+      labelContext: 'Contexto',
+      labelReference: 'Referência / prazo',
+    }
+  : {
+      summary: 'Compose a structured email',
+      checklistTitle: 'Helpful details for a faster reply:',
+      checklist: [
+        'Main topic (engineering, research/speaking, open-source, or consulting).',
+        'Short context on the project, invitation, or technical question.',
+        'Expected timeline or reference link, if applicable.',
+        'Do not include passwords, API keys, tax IDs, or payment card numbers.',
+      ],
+      formLegend: 'Topic',
+      topics: [
+        { id: 'engineering', label: 'Engineering / architecture' },
+        { id: 'research', label: 'Research / speaking / committee' },
+        { id: 'opensource', label: 'Open-source / projects' },
+        { id: 'consulting', label: 'Consulting / services' },
+      ],
+      consultingNote: 'For commercial software development or IT consulting, see also',
+      contextLabel: 'Context and goal',
+      contextPlaceholder: 'e.g., invitation to speak about digital twins in October...',
+      referenceLabel: 'Timeline or reference link (optional)',
+      referencePlaceholder: 'e.g., deadline June 15 or event/repository link',
+      previewHeading: 'Draft assembled locally in your browser',
+      emptyNote: 'Add context or a reference link to assemble your email draft.',
+      warning:
+        'Possible sensitive data detected (ID number, card number, or credential). Remove it before copying or sending.',
+      copyDraft: 'Copy draft',
+      copySuccess: 'Draft copied.',
+      copyManual: 'Draft selected. Press Ctrl+C or Cmd+C to copy.',
+      openEmail: 'Open in email',
+      clear: 'Clear',
+      subjectPrefix: 'Contact via franciscoknebel.com',
+      labelTopic: 'Topic',
+      labelContext: 'Context',
+      labelReference: 'Timeline / reference',
+    };
+---
+
+<details class="triage-details" id="contact-triage-panel" data-pagefind-ignore>
+  <summary>{copy.summary}</summary>
+  <div class="triage-body">
+    <p class="copy text-sm">{copy.checklistTitle}</p>
+    <ul class="triage-list copy text-sm">
+      {copy.checklist.map((item) => <li>{item}</li>)}
+    </ul>
+
+    <div
+      id="contact-triage"
+      hidden
+      data-local="contato"
+      data-domain="franciscoknebel.com"
+      data-subject-prefix={copy.subjectPrefix}
+      data-empty-note={copy.emptyNote}
+      data-label-topic={copy.labelTopic}
+      data-label-context={copy.labelContext}
+      data-label-reference={copy.labelReference}
+    >
+      <form class="triage-form" novalidate>
+        <fieldset class="triage-topics">
+          <legend class="mono">{copy.formLegend}</legend>
+          <div class="topic-grid">
+            {
+              copy.topics.map((topic, index) => (
+                <label class="topic-option">
+                  <input
+                    type="radio"
+                    name="triage-topic"
+                    value={topic.label}
+                    data-topic-id={topic.id}
+                    checked={index === 0}
+                  />
+                  <span>{topic.label}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <p class="copy text-sm" data-consulting-hint hidden>
+          {copy.consultingNote}{' '}
+          <a href={social.business.href} target="_blank" rel="noopener noreferrer">
+            {social.business.label}
+          </a>
+          .
+        </p>
+
+        <label class="triage-field">
+          <span>{copy.contextLabel}</span>
+          <textarea
+            id="triage-context"
+            rows="3"
+            maxlength="600"
+            placeholder={copy.contextPlaceholder}></textarea>
+        </label>
+
+        <label class="triage-field">
+          <span>{copy.referenceLabel}</span>
+          <input
+            id="triage-reference"
+            type="text"
+            maxlength="160"
+            placeholder={copy.referencePlaceholder}
+          />
+        </label>
+
+        <div class="triage-alert" role="alert" data-warning={copy.warning}></div>
+
+        <div class="triage-preview-wrap">
+          <p class="mono">{copy.previewHeading}</p>
+          <pre id="triage-preview" class="triage-preview">{copy.emptyNote}</pre>
+        </div>
+
+        <div class="triage-actions">
+          <button
+            type="submit"
+            class="triage-btn primary-btn"
+            data-triage-copy
+            data-success={copy.copySuccess}
+            data-manual={copy.copyManual}
+            disabled
+          >
+            {copy.copyDraft}
+          </button>
+          <a class="triage-btn outbound" data-triage-mailto role="link" aria-disabled="true">
+            {copy.openEmail}
+            <Arrow />
+          </a>
+          <button type="button" class="triage-reset" data-triage-reset>{copy.clear}</button>
+        </div>
+        <p class="triage-status copy text-sm" role="status"></p>
+      </form>
+    </div>
+  </div>
+</details>
+
+<script>
+  import { initContactTriage } from '../lib/triage';
+  initContactTriage();
+</script>
+
+<style>
+  .triage-details {
+    margin-block: 0 2.5rem;
+    max-width: 44rem;
+  }
+  .triage-details > summary {
+    font-size: 1rem;
+    padding-block: 1rem;
+  }
+  .triage-body {
+    padding-bottom: 1.5rem;
+  }
+  .triage-list {
+    list-style: disc;
+    padding-left: 1.25rem;
+    margin-block: 0.5rem 1.5rem;
+  }
+  .triage-list li + li {
+    margin-top: 0.35rem;
+  }
+  .triage-form {
+    display: grid;
+    gap: 1.15rem;
+  }
+  .triage-topics {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .topic-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+  }
+  .topic-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 2rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .topic-option:has(input:checked) {
+    border-color: var(--ink);
+    font-weight: 550;
+  }
+  .topic-option input {
+    accent-color: var(--link);
+  }
+  .triage-field {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.94rem;
+  }
+  .triage-field textarea,
+  .triage-field input {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--muted);
+    border-radius: 0.375rem;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 2.75rem;
+  }
+  .triage-alert {
+    color: var(--link);
+    font-size: 0.92rem;
+    font-weight: 550;
+    min-height: 1.25rem;
+  }
+  .triage-preview-wrap {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .triage-preview {
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.375rem;
+    background: color-mix(in srgb, var(--line) 25%, transparent);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .triage-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .triage-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    padding: 0.55rem 1.15rem;
+    border-radius: 2rem;
+    border: 1px solid var(--ink);
+    font-size: 0.94rem;
+    font-weight: 540;
+  }
+  .primary-btn {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .primary-btn:hover:not(:disabled) {
+    background: var(--link);
+    border-color: var(--link);
+  }
+  .triage-btn:disabled,
+  .triage-btn[aria-disabled='true'] {
+    opacity: 0.55;
+    cursor: not-allowed;
+    outline-color: var(--link);
+  }
+  .triage-reset {
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2rem;
+    font-size: 0.92rem;
+  }
+  .triage-reset:hover {
+    color: var(--link);
+  }
+  .triage-status {
+    min-height: 1.25rem;
+  }
+</style>

@@ -62,12 +62,12 @@ for (const [home, query, clear, none] of [
       await expect(hits.locator('a[href="/pt/projects/digital-twins/"]')).toBeVisible();
     }
     await input.fill('zzzx987654321q');
-    await expect(page.getByRole('status')).toHaveText(none);
+    await expect(page.locator('main').getByRole('status')).toHaveText(none);
     await expect(hits.locator('li')).toHaveCount(0);
     await page.getByRole('button', { name: clear, exact: true }).click();
     await expect(input).toHaveValue('');
     await expect(input).toBeFocused();
-    await expect(page.getByRole('status')).toBeEmpty();
+    await expect(page.locator('main').getByRole('status')).toBeEmpty();
   });
 }
 
@@ -83,7 +83,7 @@ test('clearing a running query prevents stale hits after the engine loads', asyn
   await page.goto('/search/');
   const input = page.getByRole('searchbox');
   await input.fill('twins');
-  await expect(page.getByRole('status')).toHaveText('Searching...');
+  await expect(page.locator('main').getByRole('status')).toHaveText('Searching...');
   await page.getByRole('button', { name: 'Clear', exact: true }).click();
   release();
   await input.fill('nginx');
@@ -97,7 +97,7 @@ test('failed search still provides a path to publications', async ({ page }) => 
   await page.route('**/pagefind/pagefind.js', (route) => route.abort());
   await page.goto('/pt/search/');
   await page.getByRole('searchbox').fill('redes');
-  await expect(page.getByRole('status')).toContainText('indisponível');
+  await expect(page.locator('main').getByRole('status')).toContainText('indisponível');
   await page.locator('main a[href="/pt/publications/"]').click();
   await expect(page).toHaveURL('/pt/publications/');
 });
