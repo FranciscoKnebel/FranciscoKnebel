@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://franciscoknebel.com/sitemap-index.xml
+Sitemap: https://franciscoknebel.com/sitemap.xml

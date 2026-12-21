@@ -12,13 +12,13 @@ test('analytics is opt-in and can be revoked without reloading, including in oth
   });
   await page.goto('/');
   await page.locator('footer a[href="/privacy/"]').click();
-  await page.locator('nav a[hreflang="pt"]').click();
+  await page.locator('nav a[lang="pt"]').click();
   await expect(page).toHaveURL(/\/pt\/privacidade\/$/);
   await expect(page.locator('link[hreflang=en]')).toHaveAttribute(
     'href',
     'https://franciscoknebel.com/privacy/',
   );
-  const sitemap = readFileSync('dist/sitemap-0.xml', 'utf8');
+  const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
   expect(sitemap).toContain('href="https://franciscoknebel.com/pt/privacidade/"');
   expect(sitemap).not.toContain('/pt/privacy/');
   const choice = page.getByRole('button', { name: 'Google Analytics' });
@@ -61,7 +61,7 @@ test('blocked storage keeps the current page usable and defaults to off after na
   await choice.click();
   await expect(choice).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#temporary-choice')).toBeVisible();
-  await page.locator('nav a[hreflang="pt"]').click();
+  await page.locator('nav a[lang="pt"]').click();
   await expect(choice).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#ga-script')).toHaveCount(0);
 });
@@ -78,10 +78,12 @@ test.describe('Portuguese visitors', () => {
     await page.reload();
     await expect(notice).toBeHidden();
   });
-  test('the suggested language preserves the section', async ({ page }) => {
-    await page.goto('/#research');
+  test('the suggested language preserves the section and UTM query params while stripping others', async ({
+    page,
+  }) => {
+    await page.goto('/?utm_source=linkedin&utm_medium=social&email=private@example.org#research');
     await page.locator('#language-notice a').click();
-    await expect(page).toHaveURL(/\/pt\/#research$/);
+    await expect(page).toHaveURL(/\/pt\/\?utm_source=linkedin&utm_medium=social#research$/);
     await expect(page.locator('#language-notice')).toBeHidden();
   });
 });

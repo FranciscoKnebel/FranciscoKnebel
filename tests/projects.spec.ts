@@ -55,9 +55,9 @@ for (const lang of ['en', 'pt'] as const) {
       expect(new URL(schema.url).pathname).toBe(path);
       if (repository)
         await expect(page.locator(`main a[href="${repository}"]`).first()).toBeVisible();
-      await page.locator(`nav a[hreflang="${other}"]`).click();
+      await page.locator(`nav a[lang="${other}"]`).click();
       await expect(page).toHaveURL((other === 'pt' ? '/pt/' : '/') + 'projects/' + slug + '/');
-      await expect(page.locator(`nav a[hreflang="${lang}"]`)).toHaveAttribute('href', path);
+      await expect(page.locator(`nav a[lang="${lang}"]`)).toHaveAttribute('href', path);
     }
   });
 }

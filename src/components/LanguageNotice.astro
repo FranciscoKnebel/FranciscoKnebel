@@ -1,17 +1,17 @@
 ---
 import type { Lang } from '../types';
-import { localePaths } from '../lib/i18n';
+import { localePaths, locales } from '../lib/i18n';
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const other = lang === 'pt' ? 'en' : 'pt';
+const other: Lang = lang === 'pt' ? 'en' : 'pt';
 const target = localePaths(Astro.url.pathname)[other];
 ---
 
 <aside id="language-notice" class="shell" hidden>
   <div class="copy flex flex-wrap items-center gap-x-5 text-sm">
-    <a href={target} hreflang={other} lang={other}
+    <a href={target} hreflang={locales[other]} lang={other}
       >{other === 'pt' ? 'Ler esta página em português' : 'Read this page in English'}</a
     >
     <button type="button" class="min-h-11">{lang === 'pt' ? 'Dispensar' : 'Dismiss'}</button>
@@ -36,13 +36,6 @@ const target = localePaths(Astro.url.pathname)[other];
     notice.querySelector('button')?.addEventListener('click', dismiss);
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && !event.defaultPrevented) dismiss();
-    });
-  }
-  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[hreflang]')) {
-    link.addEventListener('click', () => {
-      remember(key, link.hreflang);
-      if (location.hash && document.getElementById(location.hash.slice(1)))
-        link.hash = location.hash;
     });
   }
 </script>

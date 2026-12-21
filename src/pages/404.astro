@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { pagePath } from '../lib/routes';
 ---
 
 <Layout
@@ -8,13 +9,37 @@ import Layout from '../layouts/Layout.astro';
   title="Page not found"
   description="Page not found. Página não encontrada."
 >
-  <div class="grid min-h-[70vh] content-center gap-6 py-16">
-    <p class="mono">404</p>
-    <h1 class="text-5xl font-semibold tracking-tight">Page not found</h1>
-    <p class="copy text-xl" lang="pt">Página não encontrada</p>
-    <p class="copy flex flex-wrap gap-6">
-      <a href="/" lang="en">Back to home</a>
-      <a href="/pt/" lang="pt">Voltar à página inicial</a>
-    </p>
+  <div class="grid min-h-[70vh] content-center gap-8 py-16">
+    <div class="grid gap-3">
+      <p class="mono">404</p>
+      <h1 class="text-5xl font-semibold tracking-tight">Page not found</h1>
+      <p class="copy text-xl" lang="pt">Página não encontrada</p>
+    </div>
+
+    <div class="grid gap-8 md:grid-cols-2">
+      <section aria-labelledby="recover-en" lang="en" class="grid gap-3">
+        <h2 id="recover-en" class="mono">English</h2>
+        <ul class="copy grid gap-2">
+          <li><a href={pagePath('home', 'en')}>Back to home</a></li>
+          <li><a href={pagePath('projects', 'en')}>Case studies</a></li>
+          <li><a href={pagePath('publications', 'en')}>Publications</a></li>
+          <li><a href={pagePath('cv', 'en')}>Curriculum vitae</a></li>
+          <li><a href={pagePath('search', 'en')}>Search this site</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="recover-pt" lang="pt" class="grid gap-3">
+        <h2 id="recover-pt" class="mono">Português</h2>
+        <ul class="copy grid gap-2">
+          <li><a href={pagePath('home', 'pt')}>Voltar à página inicial</a></li>
+          <li><a href={pagePath('projects', 'pt')}>Estudos de caso</a></li>
+          <li><a href={pagePath('publications', 'pt')}>Publicações</a></li>
+          <li><a href={pagePath('cv', 'pt')}>Currículo</a></li>
+          <li><a href={pagePath('search', 'pt')}>Buscar no site</a></li>
+          <li><a href="#contact">Contato</a></li>
+        </ul>
+      </section>
+    </div>
   </div>
 </Layout>

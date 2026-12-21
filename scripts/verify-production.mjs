@@ -45,9 +45,9 @@ export async function verifySite(base, revision, request = fetch) {
   // Reject an old release before downloading the rest of the site.
   await checkPage('/');
   const index = await (await get('/sitemap-index.xml')).text();
-  if (!index.includes('<loc>' + origin + '/sitemap-0.xml</loc>'))
+  if (!index.includes('<loc>' + origin + '/sitemap.xml</loc>'))
     throw new Error('Invalid sitemap index');
-  const sitemap = await (await get('/sitemap-0.xml')).text();
+  const sitemap = await (await get('/sitemap.xml')).text();
   const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, href]) => {
     const url = new URL(href);
     if (url.origin !== origin || !url.pathname.endsWith('/') || searches.includes(url.pathname)) {
