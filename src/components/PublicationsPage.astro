@@ -4,7 +4,7 @@ import Publication from './Publication.astro';
 import PublicationDate from './PublicationDate.astro';
 import { homePath } from '../lib/i18n';
 import { publications, bibliography } from '../lib/publications';
-import { publicationList } from '../lib/structured-data';
+import { publicationsGraph } from '../lib/structured-data';
 import type { Lang } from '../types';
 import ui from '../data/ui.json';
 
@@ -15,7 +15,12 @@ const { lang } = Astro.props;
 const { research, publicationsPage: t, sections } = ui[lang];
 const types: Record<string, string> = research.types;
 const home = homePath(lang);
-const data = publicationList(publications, new URL(home + 'publications/', Astro.site).href);
+const data = publicationsGraph(
+  Astro.site!,
+  lang,
+  publications,
+  new URL(home + 'publications/', Astro.site).href,
+);
 const years = [...new Set(publications.map((pub) => pub.year))];
 const kinds = [...new Set(publications.map((pub) => pub.type))];
 ---

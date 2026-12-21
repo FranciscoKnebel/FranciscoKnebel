@@ -8,7 +8,7 @@ import LanguageNotice from '../components/LanguageNotice.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { alternateLinks, homePath, localePaths, ogCardPath, ogLocales } from '../lib/i18n';
-import { person, jsonLd } from '../lib/structured-data';
+import { homeGraph, jsonLd } from '../lib/structured-data';
 
 interface Props {
   lang: Lang;
@@ -37,7 +37,8 @@ const image = new URL(ogCardPath(Astro.url.pathname, lang), site).href;
 const imageAlt = pageTitle
   ? `${pageTitle} | Francisco Knebel`
   : 'Francisco Knebel · ' + ui[lang].hero.role;
-const schema = structuredData ?? (paths[lang] === homePath(lang) ? person(site, lang) : undefined);
+const schema =
+  structuredData ?? (paths[lang] === homePath(lang) ? homeGraph(site, lang) : undefined);
 ---
 
 <!doctype html>

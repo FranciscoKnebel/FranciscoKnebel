@@ -52,9 +52,8 @@ test('bibliography and structured metadata correspond to the same complete catal
     page.locator('a[download]').click(),
   ]);
   expect(readFileSync(await file.path(), 'utf8')).toBe(bib);
-  const list = JSON.parse(
-    (await page.locator('script[type="application/ld+json"]').textContent())!,
-  );
+  const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  const list = ld['@graph'].find((n: { '@type': string }) => n['@type'] === 'ItemList');
   expect(list['@type']).toBe('ItemList');
   expect(list.itemListElement).toHaveLength(publications.length);
   for (const [index, p] of publications.entries()) {
