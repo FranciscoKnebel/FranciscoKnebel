@@ -1,5 +1,6 @@
 ---
 import type { Lang } from '../types';
+import { buildYear } from '../lib/build-info';
 import ui from '../data/ui.json';
 import social from '../data/social.json';
 import { privacyPaths, homePath } from '../lib/i18n';
@@ -61,7 +62,7 @@ const copyManual = pt
     </div>
   </div>
   <div class="credits">
-    <span>© {new Date().getFullYear()} Francisco Knebel · {footer.location}</span>
+    <span>© {buildYear} Francisco Knebel · {footer.location}</span>
     <a class="outbound" href={homePath(lang) + 'projects/'}>{ui[lang].projects.studies}</a>
     <a class="outbound" href={homePath(lang) + 'publications/'}>{ui[lang].research.publications}</a>
     <a class="outbound" href={homePath(lang) + 'search/'}>{ui[lang].search.submit}</a>

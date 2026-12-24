@@ -3,6 +3,7 @@ import { buffer } from 'node:stream/consumers';
 import PDFDocument from 'pdfkit';
 import type { APIRoute } from 'astro';
 import type { Lang } from '../../types';
+import { creationDate } from '../../lib/build-info';
 import { cvData } from '../../lib/cv';
 
 export function getStaticPaths() {
@@ -25,7 +26,12 @@ export const GET: APIRoute<{ lang: Lang }> = async ({ props, site }) => {
     margin,
     lang: cv.lang,
     bufferPages: true,
-    info: { Title: cv.name + ' | ' + cv.label, Author: cv.name },
+    // PDFKit also derives the document ID from this timestamp.
+    info: {
+      Title: cv.name + ' | ' + cv.label,
+      Author: cv.name,
+      CreationDate: creationDate ?? new Date(),
+    },
   });
   const bytes = buffer(doc);
   doc.registerFont('Body', resolve('@fontsource/geist/files/geist-latin-400-normal.woff'));

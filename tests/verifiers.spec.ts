@@ -1,9 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { revision, creationDate } from '../src/lib/build-info';
 import { checkHttps } from '../scripts/verificar-https.mjs';
 import { checkHeaders } from '../scripts/verificar-cabecalhos.mjs';
 import {
   checkPublication,
+  extractTags,
   isAllowedByRobots,
   parseRobotsRules,
 } from '../scripts/verificar-publicacao.mjs';
@@ -107,6 +109,9 @@ test('verificar:cabecalhos strictly validates CSP directives, Permissions-Policy
   });
   expect(badCache.errors.some((e) => e.includes('Cache-Control incompatível'))).toBe(true);
 
+  const mutable = await checkHeaders({ request: makeMock({}, 'public, max-age=31536000') });
+  expect(mutable.errors.some((e) => e.includes('sem immutable'))).toBe(true);
+
   // Stray Cloudflare Web Analytics beacon must be rejected
   const badBeacon = await checkHeaders({
     request: makeMock(
@@ -118,14 +123,24 @@ test('verificar:cabecalhos strictly validates CSP directives, Permissions-Policy
   expect(badBeacon.errors.some((e) => e.includes('Cloudflare Web Analytics'))).toBe(true);
 });
 
-test('verificar:publicacao passes on dist/ and catches swapped OG cards, altered HTML and injected beacons', async ({
+test('the publication uses the same revision and PDF timestamps as the source checkout', () => {
+  const html = readFileSync('dist/index.html', 'utf8');
+  expect(extractTags(html).revision).toBe(revision ?? null);
+  if (!creationDate) return; // An archive without SOURCE_DATE_EPOCH has no commit timestamp.
+  const stamp = creationDate.toISOString().slice(0, 19).replace(/\D/g, '');
+  for (const lang of ['en', 'pt']) {
+    const pdf = readFileSync(`dist/cv/francisco-knebel-${lang}.pdf`, 'latin1');
+    expect(pdf).toContain(`(D:${stamp}Z)`);
+  }
+});
+
+test('verificar:publicacao rejects changes to OG cards, HTML, scripts, build revision and CVs', async ({
   baseURL,
 }) => {
   const result = await checkPublication({ base: baseURL!, skipHttps: true });
   expect(result.errors).toEqual([]);
   expect(result.checked).toBeGreaterThan(40);
 
-  // Negative check: swapped OG card, altered <main> content, and injected Cloudflare beacon
   const homeOgBytes = readFileSync('dist/og-image.png');
   const tamperedFetch = (async (input: string | URL, init?: RequestInit) => {
     const url = new URL(input);
@@ -135,7 +150,17 @@ test('verificar:publicacao passes on dist/ and catches swapped OG cards, altered
         headers: { 'content-type': 'image/png' },
       });
     }
+    if (url.pathname === '/cv/francisco-knebel-pt.pdf') {
+      return new Response(new Uint8Array(readFileSync('dist/cv/francisco-knebel-en.pdf')));
+    }
     const response = await fetch(input, init);
+    if (url.pathname === '/cv/') {
+      const html = (await response.text()).replace(
+        '</head>',
+        '<meta name="build-revision" content="stale"></head>',
+      );
+      return new Response(html, { status: response.status, headers: response.headers });
+    }
     if (url.pathname === '/') {
       const html = (await response.text())
         .replace(/Francisco<br[^>]*>/, 'Altered<br>')
@@ -160,18 +185,25 @@ test('verificar:publicacao passes on dist/ and catches swapped OG cards, altered
   expect(tampered.errors.some((e) => e.includes('/og/projects.png'))).toBe(true);
   expect(tampered.errors.some((e) => e.includes('Cloudflare Web Analytics'))).toBe(true);
   expect(tampered.errors.some((e) => e.includes('mainHash'))).toBe(true);
+  expect(tampered.errors.some((e) => e.includes('revision'))).toBe(true);
+  expect(tampered.errors.some((e) => e.includes('PDF diferente'))).toBe(true);
 });
 
 test('cloudflare edge rules and robots.txt AI crawler policy are well-formed', () => {
   const httpsRule = JSON.parse(readFileSync('infra/cloudflare/https.json', 'utf8'));
   const headersRule = JSON.parse(readFileSync('infra/cloudflare/headers.json', 'utf8'));
   const cacheRule = JSON.parse(readFileSync('infra/cloudflare/cache.json', 'utf8'));
+  const assetHeaders = JSON.parse(readFileSync('infra/cloudflare/asset-headers.json', 'utf8'));
 
   expect(httpsRule.action_parameters.from_value.preserve_query_string).toBe(true);
   expect(httpsRule.action_parameters.from_value.status_code).toBe(301);
   expect(Object.keys(headersRule.action_parameters.headers)).toHaveLength(6);
   expect(cacheRule.action_parameters.edge_ttl.default).toBe(31_536_000);
   expect(cacheRule.action_parameters.browser_ttl.default).toBe(31_536_000);
+  expect(assetHeaders.expression).toContain('http.response.code in {200 206 304}');
+  expect(assetHeaders.action_parameters.headers['Cache-Control'].value).toBe(
+    'public, max-age=31536000, immutable',
+  );
 
   const robots = readFileSync('dist/robots.txt', 'utf8');
   expect(robots).toContain('User-agent: GPTBot\nDisallow: /');

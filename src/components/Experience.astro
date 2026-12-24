@@ -1,6 +1,7 @@
 ---
 import Arrow from './Arrow.astro';
 import { homePath } from '../lib/i18n';
+import { buildYear } from '../lib/build-info';
 import type { Lang } from '../types';
 import ui from '../data/ui.json';
 import experiences from '../data/experiences.json';
@@ -9,7 +10,7 @@ interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const years = new Date().getFullYear() - 2014;
+const years = buildYear - 2014;
 ---
 
 <section id="experience" class="section">

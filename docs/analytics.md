@@ -45,13 +45,14 @@ npm run --silent campanha -- en projects github profile
 
 ## 4. Conferência final após ativar `PUBLIC_GA_MEASUREMENT_ID`
 
-1. Rode a verificação local comparando com o build que contém o mesmo ID:
+1. Use uma cópia limpa do commit publicado pelo Deploy Portfolio. Confira o SHA com a meta tag `build-revision` do site e substitua o ID de exemplo pelo mesmo ID configurado no GitHub.
    ```sh
-   PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX npm run build
+   npm ci
+   BUILD_REVISION="$(git rev-parse HEAD)" PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX npm run build
    npm run verificar:publicacao
    ```
 2. Em janela anônima (sem bloqueador de anúncios):
    - Recuse o banner -> confirme zero requisições para `googletagmanager.com` e zero cookies `_ga*`.
-   - Abra uma URL gerada por `npm run campanha` e clique em **Aceitar** -> confirme em Tempo real exatamente 1 `page_view` com URL canônica, `content_group`, `site_language` e origem/mídia.
+   - Feche todas as janelas anônimas para descartar a recusa. Em uma nova sessão anônima, abra a URL gerada por `npm run --silent campanha -- pt cv linkedin social` e clique em **Aceitar**. Confirme em Tempo real exatamente 1 `page_view` com URL canônica, `content_group`, `site_language` e origem/mídia.
    - Teste `email_copy`, `email_click` e `contact_draft_copy`.
    - Reabra **Preferências de cookies** no rodapé, clique em **Revogar**, recarregue a página e confirme remoção dos cookies `_ga*` e ausência de novas requisições.

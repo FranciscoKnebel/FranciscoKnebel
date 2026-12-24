@@ -51,6 +51,8 @@ Em **Caching -> Cache Rules**, crie uma regra reproduzindo [cache.json](../infra
 - **Edge TTL**: Ignore cache-control header and use this TTL -> `31536000` (1 ano)
 - **Browser TTL**: Override origin and use this TTL -> `31536000` (1 ano)
 
+Em **Rules -> Transform Rules -> Modify Response Header**, adicione a regra [asset-headers.json](../infra/cloudflare/asset-headers.json). Use a expressão do arquivo e selecione **Set static** para definir `Cache-Control` como `public, max-age=31536000, immutable` nas respostas 200, 206 e 304 de `/_astro/`. A [transformação de resposta](https://developers.cloudflare.com/rules/transform/response-header-modification/) define o cabeçalho enviado ao navegador depois que o Cloudflare aplica a regra de cache da borda.
+
 ## 5. Alinhamento de privacidade e crawlers de IA
 
 1. **Cloudflare Web Analytics**: deixe **desativado** para o domínio (evita injeção automática de `static.cloudflareinsights.com/beacon.min.js` antes do consentimento e conflito com a CSP).
@@ -61,8 +63,12 @@ Em **Caching -> Cache Rules**, crie uma regra reproduzindo [cache.json](../infra
 
 ## 6. Verificação somente leitura pós-aplicação
 
+Use o commit que o workflow Deploy Portfolio publicou, com a árvore de trabalho limpa e Node 24. Confira se `git rev-parse HEAD` corresponde ao valor de `build-revision` no HTML publicado. O build local usa o SHA e a data desse commit para reproduzir a marca de revisão e os PDFs. Se o GA4 já estiver ativo, use também o mesmo ID conforme o [guia de analytics](analytics.md).
+
 ```sh
+npm ci
 npm run verificar:https
 npm run verificar:cabecalhos
-npm run build && npm run verificar:publicacao
+BUILD_REVISION="$(git rev-parse HEAD)" npm run build
+npm run verificar:publicacao
 ```

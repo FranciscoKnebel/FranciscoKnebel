@@ -155,9 +155,20 @@ export async function checkHeaders({ request = fetch, base = site } = {}) {
       if (/\b(no-store|no-cache|private|must-revalidate)\b/i.test(cache)) {
         throw new Error(`Cache-Control incompatível com ativo imutável (${cache})`);
       }
-      const age = cache.match(/max-age=(\d+)/i);
-      if (!age || Number(age[1]) < 31_536_000) {
+      const directives = cache
+        .toLowerCase()
+        .split(',')
+        .map((part) => part.trim());
+      const ages = directives.filter((part) => part.startsWith('max-age='));
+      if (
+        ages.length !== 1 ||
+        !/^max-age=\d+$/.test(ages[0]) ||
+        Number(ages[0].slice(8)) < 31_536_000
+      ) {
         throw new Error(`Cache-Control curto para arquivo com hash (${cache || 'ausente'})`);
+      }
+      if (!directives.includes('immutable')) {
+        throw new Error(`Cache-Control sem immutable para arquivo com hash (${cache})`);
       }
     });
   }
