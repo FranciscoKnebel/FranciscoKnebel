@@ -4,7 +4,8 @@
 @font-face {
   font-family: 'Geist Variable';
   font-style: normal;
-  font-display: swap;
+  /* Keep the fallback for this navigation if the preloaded font arrives late. */
+  font-display: optional;
   font-weight: 100 900;
   src: url('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2')
     format('woff2-variations');

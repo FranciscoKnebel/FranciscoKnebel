@@ -2,6 +2,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { globSync, readFileSync, statSync } from 'node:fs';
 
+test.use({ locale: 'en-US' });
+
 test('bundled fonts include only the Latin Geist variable WOFF2 subset', () => {
   const fonts = globSync('_astro/*.woff2', { cwd: 'dist' });
   expect(fonts).toHaveLength(1);
@@ -110,14 +112,38 @@ test('language switcher links stay symmetrical across active locales', async ({ 
 const cwvRoutes = ['/', '/pt/', '/projects/', '/projects/jems3/', '/publications/', '/cv/'];
 
 for (const viewport of [
-  { name: 'desktop', width: 1366, height: 900 },
-  { name: 'mobile', width: 390, height: 844 },
+  { name: 'desktop', width: 1366, height: 900, routes: cwvRoutes, fontMs: 0, jsMs: 0 },
+  { name: 'mobile', width: 390, height: 844, routes: cwvRoutes, fontMs: 0, jsMs: 0 },
+  { name: 'late font', width: 360, height: 800, routes: ['/'], fontMs: 320, jsMs: 0 },
+  { name: 'late language notice', width: 320, height: 568, routes: ['/pt/'], fontMs: 0, jsMs: 170 },
+  {
+    name: 'late scripts and font',
+    width: 390,
+    height: 844,
+    routes: ['/pt/cv/'],
+    fontMs: 320,
+    jsMs: 80,
+  },
 ] as const) {
   test(`laboratory Core Web Vitals stay within CLS <= 0.05 and LCP <= 2500ms on ${viewport.name}`, async ({
     page,
   }) => {
     await page.route(/^https:/, (route) => route.abort());
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    let delayedFonts = 0;
+    let delayedScripts = 0;
+    if (viewport.fontMs || viewport.jsMs) {
+      await page.route('**/_astro/**', async (route) => {
+        const type = route.request().resourceType();
+        const delay = type === 'font' ? viewport.fontMs : type === 'script' ? viewport.jsMs : 0;
+        if (delay) {
+          if (type === 'font') delayedFonts++;
+          else delayedScripts++;
+          await new Promise((resolve) => setTimeout(resolve, delay));
+        }
+        await route.continue();
+      });
+    }
     await page.addInitScript(() => {
       const state = { lcp: 0, cls: 0, shifts: [] as Array<{ value: number; nodes: string[] }> };
       (window as unknown as { __cwv?: typeof state }).__cwv = state;
@@ -148,8 +174,13 @@ for (const viewport of [
       }).observe({ type: 'layout-shift', buffered: true });
     });
 
-    for (const route of cwvRoutes) {
+    for (const route of viewport.routes) {
       await page.goto(route, { waitUntil: 'load' });
+      if (viewport.fontMs) expect(delayedFonts).toBeGreaterThan(0);
+      if (viewport.jsMs) {
+        expect(delayedScripts).toBeGreaterThan(0);
+        await expect(page.locator('#language-notice')).toBeVisible();
+      }
       await page.evaluate(async () => {
         await document.fonts.ready;
         await Promise.all(
@@ -177,6 +208,10 @@ for (const viewport of [
             }
           ).__cwv,
       );
+      test.info().annotations.push({
+        type: 'lab',
+        description: `${route} ${viewport.width}px CLS=${metrics.cls} LCP=${metrics.lcp}ms`,
+      });
       expect(
         metrics.cls,
         `${route} CLS (${viewport.name}) shifts=${JSON.stringify(metrics.shifts)}`,

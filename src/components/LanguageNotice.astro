@@ -18,20 +18,31 @@ const target = localePaths(Astro.url.pathname)[other];
   </div>
 </aside>
 
-<script>
-  import { preference, remember } from '../lib/preferences';
-  const notice = document.querySelector<HTMLElement>('#language-notice');
-  const current = document.documentElement.lang;
-  const preferred = navigator.language.toLowerCase().split('-')[0];
-  const key = 'language-choice';
-  if (notice && !preference(key) && preferred !== current && ['en', 'pt'].includes(preferred)) {
+<!-- Decide before the parser reaches main so a slow module cannot push content down. -->
+<script is:inline>
+  (() => {
+    const notice = document.getElementById('language-notice');
+    const preferred = navigator.language.toLowerCase().split('-')[0];
+    if (notice.querySelector('a').lang !== preferred) return;
+    try {
+      if (localStorage.getItem('language-choice')) return;
+    } catch {
+      // Storage may be blocked. The suggestion still works for this page.
+    }
     notice.hidden = false;
+  })();
+</script>
+
+<script>
+  import { remember } from '../lib/preferences';
+  const notice = document.querySelector<HTMLElement>('#language-notice');
+  if (notice && !notice.hidden) {
     function dismiss() {
       if (!notice || notice.hidden) return;
       if (notice.contains(document.activeElement))
         document.getElementById('main')?.focus({ preventScroll: true });
       notice.hidden = true;
-      remember(key, current);
+      remember('language-choice', document.documentElement.lang);
     }
     notice.querySelector('button')?.addEventListener('click', dismiss);
     document.addEventListener('keydown', (event) => {
