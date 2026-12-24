@@ -90,34 +90,33 @@ test('email link recovers text-only, href-only and combined proxy obfuscation', 
   page,
 }) => {
   await page.route(/^https:/, (route) => route.abort());
-  const variants = [
-    (html: string) => html.replace('contato@<wbr>franciscoknebel.com', '[email&#160;protected]'),
-    (html: string) =>
-      html.replace(
-        'href="mailto:contato@franciscoknebel.com"',
-        'href="/cdn-cgi/l/email-protection#deadbeef"',
-      ),
-    (html: string) =>
-      html
-        .replace('contato@<wbr>franciscoknebel.com', '[email&#160;protected]')
-        .replace(
-          'href="mailto:contato@franciscoknebel.com"',
-          'href="/cdn-cgi/l/email-protection#deadbeef"',
-        ),
-  ];
-
-  for (const mutate of variants) {
-    await page.unroute('http://127.0.0.1:*/');
-    await page.route('http://127.0.0.1:*/', async (route) => {
-      const response = await route.fetch();
-      await route.fulfill({ response, body: mutate(await response.text()) });
-    });
-    await page.goto('/');
-    await expect(page.locator('#footer-email')).toContainText('contato@franciscoknebel.com');
-    await expect(page.locator('#footer-email')).toHaveAttribute(
-      'href',
-      'mailto:contato@franciscoknebel.com',
+  const email = 'contato@franciscoknebel.com';
+  const maskedText = '[email&#160;protected]';
+  const maskedHref = '/cdn-cgi/l/email-protection#deadbeef';
+  for (const variant of ['text', 'href', 'both']) {
+    let served = '';
+    await page.route(
+      '/',
+      async (route) => {
+        const response = await route.fetch();
+        served = await response.text();
+        if (variant !== 'href') {
+          // Astro adds scoped attributes to the word break inside the address.
+          served = served.replace(/contato@<wbr\b[^>]*>franciscoknebel\.com/, maskedText);
+        }
+        if (variant !== 'text') {
+          served = served.replace(`href="mailto:${email}"`, `href="${maskedHref}"`);
+        }
+        await route.fulfill({ response, body: served });
+      },
+      { times: 1 },
     );
+    await page.goto('/');
+    expect(served.includes(maskedText), variant).toBe(variant !== 'href');
+    expect(served.includes(maskedHref), variant).toBe(variant !== 'text');
+    const link = page.locator('#footer-email');
+    await expect(link).toContainText(email);
+    await expect(link).toHaveAttribute('href', `mailto:${email}`);
   }
 });
 
