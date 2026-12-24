@@ -35,15 +35,25 @@ const allowedCampaigns: readonly string[] = Object.values(campaigns).flatMap((pa
   Object.values(pair),
 );
 
-export function campaignFields(params: URLSearchParams): Record<string, string> {
-  const fields: Record<string, string> = {};
+export function campaignParams(params: URLSearchParams): URLSearchParams {
+  const accepted = new URLSearchParams();
   const source = params.get('utm_source')?.trim().toLowerCase();
   const medium = params.get('utm_medium')?.trim().toLowerCase();
   const name = params.get('utm_campaign')?.trim().toLowerCase();
 
-  if (source && allowedSources.includes(source)) fields.campaign_source = source;
-  if (medium && allowedMedia.includes(medium)) fields.campaign_medium = medium;
-  if (name && allowedCampaigns.includes(name)) fields.campaign_name = name;
+  if (source && allowedSources.includes(source)) accepted.set('utm_source', source);
+  if (medium && allowedMedia.includes(medium)) accepted.set('utm_medium', medium);
+  if (name && allowedCampaigns.includes(name)) accepted.set('utm_campaign', name);
+  return accepted;
+}
+
+export function campaignFields(params: URLSearchParams): Record<string, string> {
+  const fields: Record<string, string> = {};
+  const accepted = campaignParams(params);
+  for (const [key, value] of accepted) {
+    const field = key === 'utm_campaign' ? 'campaign_name' : key.replace('utm_', 'campaign_');
+    fields[field] = value;
+  }
   return fields;
 }
 

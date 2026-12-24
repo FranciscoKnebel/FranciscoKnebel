@@ -35,7 +35,9 @@ test.describe('Portuguese visitors', () => {
   test('the suggested language preserves the section and UTM query params while stripping others', async ({
     page,
   }) => {
-    await page.goto('/?utm_source=linkedin&utm_medium=social&email=private@example.org#research');
+    await page.goto(
+      '/?utm_source=LinkedIn&utm_medium=social&utm_campaign=private@example.org&email=x#research',
+    );
     await page.locator('#language-notice a').click();
     await expect(page).toHaveURL(/\/pt\/\?utm_source=linkedin&utm_medium=social#research$/);
     await expect(page.locator('#language-notice')).toBeHidden();

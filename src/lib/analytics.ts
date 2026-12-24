@@ -7,10 +7,7 @@ interface Preference {
 }
 
 type StorageRead =
-  | { status: 'ok'; preference: Preference }
-  | { status: 'missing' }
-  | { status: 'expired' }
-  | { status: 'unavailable' };
+  { status: 'ok'; preference: Preference } | { status: 'missing' } | { status: 'unavailable' };
 
 const PREFERENCE_LIFETIME_MS = 180 * 86400 * 1000;
 const MAX_TIMEOUT_MS = 2_147_483_647;
@@ -44,8 +41,7 @@ export function initAnalytics() {
   const declineDefault = declineBtn.textContent!;
   const analytics = createAnalytics(measurementId, canonical, contentGroup);
 
-  let currentChoice: Choice | null = null;
-  let currentExpires: number | null = null;
+  let current: Preference | null = null;
   let temporaryInMemory = false;
   let reopenedFromSettings = false;
   let expiryTimer: number | null = null;
@@ -57,12 +53,11 @@ export function initAnalytics() {
     }
   }
 
-  function clearChoice(): boolean {
+  function clearChoice() {
     try {
       localStorage.removeItem(storageKey);
-      return true;
     } catch {
-      return false;
+      // A blocked store cannot be cleared. Keep the decision on this page.
     }
   }
 
@@ -80,14 +75,11 @@ export function initAnalytics() {
       const now = Date.now();
       if (
         Number.isSafeInteger(parsed?.expires) &&
+        parsed.expires > now &&
         parsed.expires <= now + PREFERENCE_LIFETIME_MS &&
         (parsed.choice === 'granted' || parsed.choice === 'denied')
       ) {
-        if (parsed.expires > now) {
-          return { status: 'ok', preference: parsed as Preference };
-        }
-        clearChoice();
-        return { status: 'expired' };
+        return { status: 'ok', preference: parsed as Preference };
       }
     } catch {
       // Corrupt data is never treated as consent.
@@ -109,23 +101,16 @@ export function initAnalytics() {
     }
   }
 
-  function scheduleExpiry(expires: number | null) {
+  function scheduleExpiry() {
     clearExpiryTimer();
-    if (expires === null || currentChoice !== 'granted') return;
-    const remaining = expires - Date.now();
-    if (remaining <= 0) {
-      handleExpiration();
-      return;
-    }
+    if (!current) return;
+    // A suspended tab may wake up after another tab renewed or revoked consent.
+    const remaining = current.expires - Date.now();
     expiryTimer = window.setTimeout(
       () => {
         expiryTimer = null;
-        if (currentChoice !== 'granted' || currentExpires === null) return;
-        if (Date.now() >= currentExpires) {
-          handleExpiration();
-        } else {
-          scheduleExpiry(currentExpires);
-        }
+        if (current && current.expires > Date.now()) scheduleExpiry();
+        else syncFromStorage();
       },
       Math.min(remaining, MAX_TIMEOUT_MS),
     );
@@ -158,100 +143,62 @@ export function initAnalytics() {
     }
   }
 
-  function applyChoice(
-    choice: Choice | null,
-    expires: number | null,
-    openBanner = choice === null,
-  ) {
-    currentChoice = choice;
-    currentExpires = choice === 'granted' ? expires : null;
-    if (choice === 'granted') {
-      analytics.enable();
-      scheduleExpiry(currentExpires);
-    } else {
-      clearExpiryTimer();
-      analytics.disable();
-    }
-    syncUi(choice, openBanner);
-  }
-
-  function handleExpiration() {
-    clearChoice();
-    temporaryInMemory = false;
-    applyChoice(null, null, true);
-  }
-
-  function isGrantExpired(): boolean {
-    return currentChoice === 'granted' && currentExpires !== null && Date.now() >= currentExpires;
-  }
-
-  function trackEvent(name: string, params: Record<string, string> = {}) {
-    if (isGrantExpired()) {
-      handleExpiration();
-      return;
-    }
-    if (currentChoice !== 'granted') return;
-    analytics.track(name, params);
+  function applyChoice(preference: Preference | null, temporary = false) {
+    current = preference;
+    temporaryInMemory = temporary;
+    if (temporaryNote) temporaryNote.hidden = !temporary;
+    if (current?.choice === 'granted') analytics.enable();
+    else analytics.disable();
+    scheduleExpiry();
+    syncUi(current?.choice ?? null, current === null);
   }
 
   function choose(choice: Choice) {
     const expires = Date.now() + PREFERENCE_LIFETIME_MS;
     const saved = saveChoice(choice, expires);
-    temporaryInMemory = !saved;
-    if (temporaryNote) temporaryNote.hidden = saved;
-    applyChoice(choice, choice === 'granted' ? expires : null, false);
+    applyChoice({ choice, expires }, !saved);
   }
 
-  function syncFromStorage() {
-    if (isGrantExpired()) {
-      handleExpiration();
-      return;
-    }
+  function syncFromStorage(storageChanged = false) {
     const stored = readStorage();
-    if (stored.status === 'unavailable') {
-      // Preserve the temporary in-memory choice for this page when storage is blocked.
-      return;
+    const preference = stored.status === 'ok' ? stored.preference : null;
+    if (current && current.expires > Date.now()) {
+      if (stored.status === 'unavailable') return;
+      // All choices have the same lifetime. An older saved choice must not
+      // replace a newer page-only decision when a write failed.
+      if (
+        temporaryInMemory &&
+        !storageChanged &&
+        (!preference || preference.expires <= current.expires)
+      ) {
+        return;
+      }
+      if (preference?.choice === current.choice && preference.expires === current.expires) return;
     }
-    if (stored.status === 'ok') {
-      temporaryInMemory = false;
-      applyChoice(stored.preference.choice, stored.preference.expires, false);
-      return;
-    }
-    if (stored.status === 'expired') {
-      temporaryInMemory = false;
-      applyChoice(null, null, true);
-      return;
-    }
-    if (!temporaryInMemory) {
-      applyChoice(null, null, true);
-    }
+    applyChoice(preference);
+  }
+
+  function trackEvent(name: string, params: Record<string, string> = {}) {
+    if (current?.choice !== 'granted') return;
+    syncFromStorage();
+    if (current?.choice === 'granted') analytics.track(name, params);
   }
 
   acceptBtn.addEventListener('click', () => choose('granted'));
   declineBtn.addEventListener('click', () => choose('denied'));
 
   settingsBtn?.addEventListener('click', () => {
-    if (isGrantExpired()) {
-      handleExpiration();
-      return;
-    }
-    const stored = readStorage();
-    const effective =
-      stored.status === 'ok'
-        ? stored.preference.choice
-        : stored.status === 'unavailable' || temporaryInMemory
-          ? currentChoice
-          : null;
     const nextOpen = Boolean(banner.hidden);
+    syncFromStorage();
     reopenedFromSettings = nextOpen;
-    syncUi(effective, nextOpen);
+    syncUi(current?.choice ?? null, nextOpen);
     if (nextOpen) acceptBtn.focus();
   });
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !banner.hidden && reopenedFromSettings) {
       event.preventDefault();
-      syncUi(currentChoice, false);
+      syncUi(current?.choice ?? null, false);
     }
   });
 
@@ -263,7 +210,7 @@ export function initAnalytics() {
 
   // Sync consent changes across open tabs, bfcache restores and visibility changes.
   window.addEventListener('storage', (event) => {
-    if (event.key === storageKey || event.key === null) syncFromStorage();
+    if (event.key === storageKey || event.key === null) syncFromStorage(true);
   });
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) syncFromStorage();
@@ -336,10 +283,5 @@ export function initAnalytics() {
     });
   });
 
-  const initial = readStorage();
-  if (initial.status === 'ok') {
-    applyChoice(initial.preference.choice, initial.preference.expires, false);
-  } else {
-    applyChoice(null, null, true);
-  }
+  syncFromStorage();
 }

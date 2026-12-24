@@ -396,6 +396,97 @@ test.describe.serial('GA4 build with PUBLIC_GA_MEASUREMENT_ID configured', () =>
     await expect(page.locator('#ga-script')).toHaveCount(0);
   });
 
+  test('a failed write keeps the temporary grant over a saved refusal until a newer choice arrives', async ({
+    context,
+  }) => {
+    await mountStaticOrigin(context, gaOutDir);
+    await context.route(gaScriptUrl, (route) =>
+      route.fulfill({ contentType: 'text/javascript', body: '' }),
+    );
+    const page = await context.newPage();
+    await page.goto(`${origin}/privacy/`);
+    await page.locator('#analytics-banner [data-decline]').click();
+    await page.evaluate(() => {
+      Storage.prototype.setItem = () => {
+        throw new Error('QuotaExceededError');
+      };
+    });
+    const toggle = page.locator('#analytics');
+    await toggle.click();
+    await expect(page.locator('#temporary-choice')).toBeVisible();
+    await page.evaluate(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+    });
+    await page.locator('button[aria-controls="analytics-banner"]').click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-decline]')).toHaveText('Revoke');
+    await page.keyboard.press('Escape');
+
+    const other = await context.newPage();
+    await other.goto(`${origin}/privacy/`);
+    await expect(other.locator('#ga-script')).toHaveCount(0);
+    await other.locator('button[aria-controls="analytics-banner"]').click();
+    await other.locator('[data-decline]').click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('#temporary-choice')).toBeHidden();
+  });
+
+  for (const trigger of ['pageshow', 'timer', 'event'] as const) {
+    test(`an expired tab respects a newer stored preference on ${trigger}`, async ({ page }) => {
+      await mountStaticOrigin(page, gaOutDir);
+      await page.route(gaScriptUrl, (route) =>
+        route.fulfill({ contentType: 'text/javascript', body: '' }),
+      );
+      const key = `fk:analytics:v1:${testId}`;
+      const now = Date.UTC(2026, 0, 1);
+      await page.clock.install({ time: now - 10000 });
+      await page.clock.pauseAt(now);
+      await page.addInitScript(
+        ({ key, now }) => {
+          localStorage.setItem(key, JSON.stringify({ choice: 'granted', expires: now + 1000 }));
+        },
+        { key, now },
+      );
+      await page.goto(`${origin}/privacy/`);
+      await expect(page.locator('#analytics')).toHaveAttribute('aria-pressed', 'true');
+      // Simulate a newer write while this page is suspended, without a storage event.
+      const replacement = {
+        choice: trigger === 'pageshow' ? 'granted' : 'denied',
+        expires: now + 60000,
+      };
+      await page.evaluate(
+        ({ key, replacement }) => {
+          localStorage.setItem(key, JSON.stringify(replacement));
+        },
+        { key, replacement },
+      );
+      if (trigger === 'timer') {
+        await page.clock.fastForward(1500);
+      } else {
+        await page.clock.setSystemTime(now + 1500);
+        await page.evaluate((trigger) => {
+          if (trigger === 'pageshow') {
+            window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+          } else {
+            document.dispatchEvent(new CustomEvent('site:email-copy'));
+          }
+        }, trigger);
+      }
+      expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe(
+        JSON.stringify(replacement),
+      );
+      await expect(page.locator('#analytics')).toHaveAttribute(
+        'aria-pressed',
+        String(replacement.choice === 'granted'),
+      );
+      await expect(page.locator('#analytics-banner')).toBeHidden();
+      const commands = await dataLayerCommands(page);
+      expect(commands.filter(([, name]) => name === 'page_view')).toHaveLength(1);
+      expect(commands.filter(([, name]) => name === 'email_copy')).toHaveLength(0);
+    });
+  }
+
   test('expired consent stops emitting events and clears cookies while tab stays open', async ({
     context,
   }) => {
@@ -405,10 +496,11 @@ test.describe.serial('GA4 build with PUBLIC_GA_MEASUREMENT_ID configured', () =>
     );
 
     const page = await context.newPage();
+    await page.clock.install();
     await page.addInitScript((id) => {
       localStorage.setItem(
         `fk:analytics:v1:${id}`,
-        JSON.stringify({ choice: 'granted', expires: Date.now() + 350 }),
+        JSON.stringify({ choice: 'granted', expires: Date.now() + 60000 }),
       );
     }, testId);
 
@@ -423,7 +515,7 @@ test.describe.serial('GA4 build with PUBLIC_GA_MEASUREMENT_ID configured', () =>
     });
 
     // Wait past expiry without reloading or switching tabs
-    await page.waitForTimeout(550);
+    await page.clock.fastForward(61000);
     await expect(page.locator('#analytics-banner')).toBeVisible();
     const cookies = (await context.cookies()).filter((c) => c.name.startsWith('_ga'));
     expect(cookies).toEqual([]);
