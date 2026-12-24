@@ -89,8 +89,9 @@ export function extractTags(html) {
     }
   }
 
-  const mainMatch = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
-  const mainHash = mainMatch ? sha256(mainMatch[1].trim()) : null;
+  // Navigation, contact links and the optional GA4 configuration live outside main.
+  const body = html.match(/<body\b[\s\S]*<\/body>/i)?.[0];
+  const bodyHash = body ? sha256(body) : null;
 
   const assets = [
     ...new Set(
@@ -110,7 +111,7 @@ export function extractTags(html) {
     meta,
     jsonLd,
     scripts,
-    mainHash,
+    bodyHash,
     assets,
   };
 }
@@ -265,7 +266,7 @@ export async function checkPublication({
     });
   }
 
-  // 3. Every HTML route + real 404 (metadata, scripts, main content hash, no stray beacons)
+  // 3. Every HTML route + real 404 (metadata, scripts, body content, no stray beacons)
   for (const file of [...htmlFiles, '404.html']) {
     const is404 = file === '404.html';
     const routePath = is404

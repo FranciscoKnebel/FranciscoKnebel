@@ -174,6 +174,17 @@ test('verificar:publicacao rejects changes to OG cards, HTML, scripts, build rev
       const html = (await response.text()).replace(/Francisco<br[^>]*>/, 'Alterado<br>');
       return new Response(html, { status: response.status, headers: response.headers });
     }
+    if (url.pathname === '/projects/' || url.pathname === '/pt/projects/') {
+      const html = await response.text();
+      const changed =
+        url.pathname === '/projects/'
+          ? html.replace('</nav>', '<a href="/stale/">Stale</a></nav>')
+          : html.replace(
+              'href="mailto:contato@franciscoknebel.com"',
+              'href="mailto:stale@example.org"',
+            );
+      return new Response(changed, { status: response.status, headers: response.headers });
+    }
     return response;
   }) as typeof fetch;
 
@@ -184,7 +195,13 @@ test('verificar:publicacao rejects changes to OG cards, HTML, scripts, build rev
   });
   expect(tampered.errors.some((e) => e.includes('/og/projects.png'))).toBe(true);
   expect(tampered.errors.some((e) => e.includes('Cloudflare Web Analytics'))).toBe(true);
-  expect(tampered.errors.some((e) => e.includes('mainHash'))).toBe(true);
+  for (const route of ['/pt/', '/projects/', '/pt/projects/']) {
+    const url = new URL(route, baseURL).href;
+    expect(
+      tampered.errors.some((e) => e.startsWith(url + ' - ') && e.includes('bodyHash')),
+      route,
+    ).toBe(true);
+  }
   expect(tampered.errors.some((e) => e.includes('revision'))).toBe(true);
   expect(tampered.errors.some((e) => e.includes('PDF diferente'))).toBe(true);
 });
