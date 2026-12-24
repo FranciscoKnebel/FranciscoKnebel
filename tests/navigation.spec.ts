@@ -13,6 +13,10 @@ for (const home of ['/', '/pt/']) {
     });
     const page = await context.newPage();
     await page.goto(home);
+    await expect(page.locator('#menu')).toBeHidden();
+    await expect(page.locator('#sections a:visible')).toHaveCount(5);
+    await expect(page.locator('button[data-copy-email]:visible')).toHaveCount(0);
+    await expect(page.locator('header')).toHaveCSS('position', 'static');
     await page.keyboard.press('Tab');
     await expect(page.locator('.skip')).toBeFocused();
     await page.keyboard.press('Enter');
