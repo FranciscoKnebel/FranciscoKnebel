@@ -27,7 +27,7 @@ For local search or the exact Pages output, run `npm run build` followed by `npm
 
 A study named `en/example.md` and its companion `pt/example.md` produce `/projects/example/` and `/pt/projects/example/`. The collection checks translation pairs. Adding a study to the index does not require adding a featured row. Update the expected collection size in the [project tests](../tests/projects.spec.ts) if the set changes.
 
-For a new route, check [language paths](../src/lib/i18n.ts), [sitemap settings](../astro.config.mjs) and [page metadata](../src/layouts/Layout.astro). Privacy uses different slugs in each language. Search and the 404 page stay out of the sitemap and the search index. Mark repeated controls with `data-pagefind-ignore`. If the domain changes, update both CNAME files, the site setting, robots.txt, links and tests together.
+For a new route, register it in the [route source](../src/lib/routes.ts), which feeds the language pairs, canonical and `hreflang` links, the [sitemap endpoint](../src/pages/sitemap.xml.ts) and `/llms.txt`. Then check [language paths](../src/lib/i18n.ts) and [page metadata](../src/layouts/Layout.astro). Privacy uses different slugs in each language. Search and the 404 page stay out of the sitemap and the search index. Mark repeated controls with `data-pagefind-ignore`. If the domain changes, update both CNAME files, the site setting, robots.txt, links and tests together.
 
 ## Validate a change
 
@@ -48,10 +48,10 @@ On Linux, Playwright may also need its system dependencies. The [quality workflo
 The quality job uploads the PDFs together as the `cv` artifact and runs Lighthouse with [the repository budgets](../lighthouserc.json). For a manual review, use the following checks.
 
 1. Navigate by keyboard in both themes. Check the skip link, mobile menu, Escape key, focus and section anchors. Switch languages from a study and from the home page.
-2. Confirm that Analytics starts off. Enable and revoke it on the privacy page. Search queries should stay in the browser even after opt-in.
+2. Confirm that Analytics starts off. Analytics only loads when the build sets `PUBLIC_GA_MEASUREMENT_ID`, and consent is tested on the canonical origin. Enable and revoke it on the privacy page. Search queries should stay in the browser even after opt-in.
 3. Filter publications by author, year and type. Compare a citation with `/publications.bib`. Search for `gemeos` in Portuguese and `twins` in English.
 4. Disable JavaScript. Check the menu, project links, publications, search shortcuts and PDF downloads. Print the CV in each language and check the two A4 pages.
-5. Open `/404.html`, `/sitemap-index.xml`, `/og-image.png` and `/og-image.pt.png`. Check both links back to the home page on the 404.
+5. Open `/404.html`, `/sitemap.xml`, `/sitemap-index.xml`, `/og-image.png` and `/og-image.pt.png`. Check both links back to the home page on the 404.
 
 ## Refresh data
 

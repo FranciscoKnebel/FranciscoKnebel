@@ -17,6 +17,7 @@ import {
   ogLocales,
 } from '../lib/i18n';
 import { validMeasurementId } from '../lib/ga4';
+import { revision } from '../lib/build-info';
 import { homeGraph, jsonLd } from '../lib/structured-data';
 
 interface Props {
@@ -38,7 +39,6 @@ const title = pageTitle
   ? pageTitle + ' | Francisco Knebel'
   : ui[lang].meta.title + ' | ' + ui[lang].hero.role;
 const site = Astro.site!;
-const revision = process.env.BUILD_REVISION;
 const paths = localePaths(Astro.url.pathname);
 const canonical = new URL(paths[lang], site).href;
 const alternates = alternateLinks(Astro.url.pathname, site);

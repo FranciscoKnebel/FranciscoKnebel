@@ -16,7 +16,10 @@ export const theses = ['M.Sc. Thesis', 'B.Sc. Thesis'].map((type) =>
 export const featured = [...publications]
   .sort((a, b) => (b.citations ?? 0) - (a.citations ?? 0))
   .slice(0, 3);
-const dates = raw.map((pub) => Date.parse(pub.last_sync));
+// Legacy syncs omitted the UTC suffix. Parse them the same way on Pages and locally.
+const dates = raw.map(({ last_sync }) =>
+  Date.parse(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(last_sync) ? last_sync : last_sync + 'Z'),
+);
 export const lastSync =
   dates.length && dates.every(Number.isFinite) ? new Date(Math.min(...dates)) : null;
 

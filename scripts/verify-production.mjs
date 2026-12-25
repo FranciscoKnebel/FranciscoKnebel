@@ -107,6 +107,18 @@ export async function verifySite(base, revision, request = fetch) {
   }
   const bib = await (await get('/publications.bib')).text();
   if (!/^@\w+\{/.test(bib)) throw new Error('Invalid bibliography');
+  const llms = await (await get('/llms.txt')).text();
+  if (!llms.includes('# Francisco Knebel') || !llms.includes('contato@franciscoknebel.com')) {
+    throw new Error('Invalid llms.txt');
+  }
+  const ico = Buffer.from(await (await get('/favicon.ico')).arrayBuffer());
+  if (ico.length < 22 || ico.readUInt16LE(0) !== 0 || ico.readUInt16LE(2) !== 1) {
+    throw new Error('Invalid favicon.ico');
+  }
+  const fav96 = Buffer.from(await (await get('/favicon-96.png')).arrayBuffer());
+  if (fav96.length < 24 || fav96.readUInt32BE(16) !== 96 || fav96.readUInt32BE(20) !== 96) {
+    throw new Error('Invalid favicon-96.png');
+  }
   return pages.length + 1;
 }
 
