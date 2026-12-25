@@ -1,20 +1,27 @@
 ---
 import ContentPage from './ContentPage.astro';
+import { pagePath } from '../lib/routes';
+import { privacyGraph } from '../lib/structured-data';
 import type { Lang } from '../types';
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const pt = lang === 'pt';
+const title = pt ? 'Privacidade' : 'Privacy';
+const description = pt
+  ? 'Você pode navegar por todo o site com o Google Analytics desativado.'
+  : 'You can use the entire site with Google Analytics turned off.';
+const schema = privacyGraph(
+  Astro.site!,
+  lang,
+  new URL(pagePath('privacy', lang), Astro.site!).href,
+  title,
+  description,
+);
 ---
 
-<ContentPage
-  lang={lang}
-  title={pt ? 'Privacidade' : 'Privacy'}
-  description={pt
-    ? 'Você pode navegar por todo o site com o Google Analytics desativado.'
-    : 'You can use the entire site with Google Analytics turned off.'}
->
+<ContentPage lang={lang} title={title} description={description} structuredData={schema}>
   <div class="prose">
     <h2>Google Analytics</h2>
     <p>

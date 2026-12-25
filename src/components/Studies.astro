@@ -2,6 +2,7 @@
 import type { Lang } from '../types';
 import { studies } from '../lib/studies';
 import { homePath } from '../lib/i18n';
+import { studiesCollectionGraph } from '../lib/structured-data';
 import ui from '../data/ui.json';
 import ContentPage from './ContentPage.astro';
 import Arrow from './Arrow.astro';
@@ -12,6 +13,15 @@ const { lang } = Astro.props;
 const home = homePath(lang);
 const { sections, projects } = ui[lang];
 const entries = await studies(lang);
+const schema = studiesCollectionGraph(
+  Astro.site!,
+  lang,
+  entries.map(({ slug, entry }) => ({
+    slug,
+    title: entry.data.title,
+    summary: entry.data.summary,
+  })),
+);
 ---
 
 <ContentPage
@@ -19,6 +29,7 @@ const entries = await studies(lang);
   title={projects.studies}
   description={projects.intro}
   back={{ href: home + '#projects', label: sections.projects }}
+  structuredData={schema}
 >
   <ul>
     {

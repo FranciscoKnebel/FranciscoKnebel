@@ -54,11 +54,56 @@ test('sharing assets, icons and metadata use the active language and per-page ca
   }
 
   await page.goto('/');
-  const person = JSON.parse(
+  const homeLd = JSON.parse(
     (await page.locator('script[type="application/ld+json"]').textContent())!,
   );
-  expect(person['@type']).toEqual('Person');
+  expect(homeLd['@graph']).toBeTruthy();
+  const website = homeLd['@graph'].find((n: { '@type': string }) => n['@type'] === 'WebSite');
+  const person = homeLd['@graph'].find((n: { '@type': string }) => n['@type'] === 'Person');
+  expect(website['@id']).toBe(base + '/#website');
+  expect(person['@id']).toBe(base + '/#person');
   expect(person.sameAs).toContain('https://github.com/FranciscoKnebel');
+  expect(person.worksFor.name).toBe('Dawntech Inc.');
+  expect(person.knowsAbout.length).toBeGreaterThan(0);
+
+  for (const internalRoute of [
+    '/projects/',
+    '/projects/jems3/',
+    '/publications/',
+    '/cv/',
+    '/privacy/',
+    '/pt/privacidade/',
+  ]) {
+    await page.goto(internalRoute);
+    const ld = JSON.parse(
+      (await page.locator('script[type="application/ld+json"]').textContent())!,
+    );
+    const graph: Array<Record<string, unknown>> = ld['@graph'];
+    const ids = new Set(graph.map((n) => n['@id']).filter(Boolean));
+    for (const node of graph) {
+      for (const value of Object.values(node)) {
+        if (
+          value &&
+          typeof value === 'object' &&
+          '@id' in value &&
+          Object.keys(value).length === 1
+        ) {
+          expect(ids.has((value as { '@id': string })['@id']), `${internalRoute} ref`).toBe(true);
+        }
+      }
+    }
+    const breadcrumb = graph.find((n) => n['@type'] === 'BreadcrumbList');
+    expect(breadcrumb).toBeTruthy();
+    expect((breadcrumb!.itemListElement as unknown[]).length).toBeGreaterThanOrEqual(2);
+  }
+
+  const llms = readFileSync('dist/llms.txt', 'utf8');
+  expect(llms).toContain('# Francisco Knebel');
+  expect(llms).toContain('contato@franciscoknebel.com');
+  expect(llms).toContain('https://knebel.inf.br');
+  for (const [route] of cases) {
+    expect(llms).toContain(base + route);
+  }
 
   for (const [file, size] of [
     ['favicon-32.png', 32],

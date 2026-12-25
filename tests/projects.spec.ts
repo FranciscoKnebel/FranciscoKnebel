@@ -46,11 +46,16 @@ for (const lang of ['en', 'pt'] as const) {
         project?.repo ??
         (project?.href.startsWith('https://github.com/') ? project.href : undefined);
       await page.goto(path);
-      const schema = JSON.parse(
-        await page.locator('script[type="application/ld+json"]').innerText(),
+      const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').innerText());
+      const workType = repository ? 'SoftwareSourceCode' : 'CreativeWork';
+      const schema = ld['@graph'].find((n: { '@type': string }) => n['@type'] === workType);
+      const breadcrumb = ld['@graph'].find(
+        (n: { '@type': string }) => n['@type'] === 'BreadcrumbList',
       );
-      expect(schema.inLanguage).toBe(lang);
-      expect(schema['@type']).toBe(repository ? 'SoftwareSourceCode' : 'CreativeWork');
+      expect(schema).toBeTruthy();
+      expect(breadcrumb.itemListElement).toHaveLength(3);
+      expect(schema.inLanguage).toBe(lang === 'pt' ? 'pt-BR' : 'en');
+      expect(schema['@type']).toBe(workType);
       expect(schema.codeRepository).toBe(repository);
       expect(new URL(schema.url).pathname).toBe(path);
       if (repository)
