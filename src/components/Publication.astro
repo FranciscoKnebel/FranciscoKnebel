@@ -1,6 +1,7 @@
 ---
 import type { Lang, Publication } from '../types';
 import ui from '../data/ui.json';
+import { formatAbnt, formatIeee } from '../lib/citations';
 import Arrow from './Arrow.astro';
 interface Props {
   lang: Lang;
@@ -11,6 +12,9 @@ const { lang, pub, bib } = Astro.props;
 const { research } = ui[lang];
 const types: Record<string, string> = research.types;
 const Heading = bib ? 'h2' : 'h3';
+const pt = lang === 'pt';
+const ieee = bib ? formatIeee(pub) : undefined;
+const abnt = bib ? formatAbnt(pub) : undefined;
 ---
 
 <article
@@ -63,10 +67,48 @@ const Heading = bib ? 'h2' : 'h3';
   </p>
   {
     bib && (
-      <details data-pagefind-ignore>
+      <details
+        data-pagefind-ignore
+        data-citation-panel
+        data-bibtex={bib}
+        data-ieee={ieee}
+        data-abnt={abnt}
+      >
         <summary>
-          BibTeX <span class="sr-only">{pub.title}</span>
+          {pt ? 'Citar (BibTeX / IEEE / ABNT)' : 'Cite (BibTeX / IEEE / ABNT)'}{' '}
+          <span class="sr-only">{pub.title}</span>
         </summary>
+        <div class="citation-toolbar" data-citation-toolbar hidden>
+          <div
+            class="format-group"
+            role="group"
+            aria-label={pt ? 'Formato da citação' : 'Citation format'}
+          >
+            <button type="button" data-format="bibtex" aria-pressed="true">
+              BibTeX
+            </button>
+            <button type="button" data-format="ieee" aria-pressed="false">
+              IEEE
+            </button>
+            <button type="button" data-format="abnt" aria-pressed="false">
+              ABNT
+            </button>
+          </div>
+          <button
+            type="button"
+            class="cite-copy"
+            data-citation-copy
+            data-success={pt ? 'Citação copiada.' : 'Citation copied.'}
+            data-manual={
+              pt
+                ? 'Citação selecionada. Use Ctrl+C ou Cmd+C.'
+                : 'Citation selected. Press Ctrl+C or Cmd+C.'
+            }
+          >
+            {pt ? 'Copiar citação' : 'Copy citation'}
+          </button>
+          <span class="copy text-sm" role="status" />
+        </div>
         <pre set:text={bib} />
       </details>
     )
@@ -105,6 +147,37 @@ const Heading = bib ? 'h2' : 'h3';
     min-height: 2.75rem;
     padding-block: 0.5rem;
     font-size: 0.875rem;
+  }
+  .citation-toolbar:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 0.6rem;
+  }
+  .format-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .format-group button,
+  .cite-copy {
+    min-height: 2.75rem;
+    padding: 0.35rem 0.8rem;
+    border-radius: 2rem;
+    border: 1px solid var(--line);
+    font-size: 0.82rem;
+    font-weight: 520;
+  }
+  .format-group button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .format-group button:hover:not([aria-pressed='true']),
+  .cite-copy:hover {
+    border-color: var(--link);
+    color: var(--link);
   }
   pre {
     padding: 1rem;

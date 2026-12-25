@@ -4,20 +4,52 @@ import ui from '../data/ui.json';
 import social from '../data/social.json';
 import { privacyPaths, homePath } from '../lib/i18n';
 import Arrow from './Arrow.astro';
+import ContactTriage from './ContactTriage.astro';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const { footer } = ui[lang];
+const pt = lang === 'pt';
+const copyLabel = pt ? 'Copiar e-mail' : 'Copy email';
+const copySuccess = pt ? 'E-mail copiado.' : 'Email copied.';
+const copyManual = pt
+  ? 'Endereço selecionado. Use Ctrl+C ou Cmd+C para copiar.'
+  : 'Address selected. Press Ctrl+C or Cmd+C to copy.';
 ---
 
 <footer class="shell" id="contact">
   <div class="section">
     <h2>{footer.title}</h2>
-    <a class="email outbound" href="mailto:contato@franciscoknebel.com"
-      >contato@<wbr />franciscoknebel.com <Arrow /></a
-    >
+    <div class="email-row">
+      <a
+        id="footer-email"
+        class="email outbound"
+        href="mailto:contato@franciscoknebel.com"
+        data-email-link="footer">contato@<wbr />franciscoknebel.com <Arrow /></a
+      >
+      <div class="copy-email" data-pagefind-ignore>
+        <button
+          type="button"
+          class="copy-btn"
+          hidden
+          data-copy-email
+          data-local="contato"
+          data-domain="franciscoknebel.com"
+          data-target="footer-email"
+          data-position="footer"
+          data-success={copySuccess}
+          data-manual={copyManual}
+        >
+          {copyLabel}
+        </button>
+        <span class="copy-status copy text-sm" role="status"></span>
+      </div>
+    </div>
+
+    <ContactTriage lang={lang} />
+
     <div class="flex flex-wrap gap-x-7 gap-y-3">
       {
         Object.values(social).map((link) => (
@@ -46,18 +78,48 @@ const { footer } = ui[lang];
   </div>
 </footer>
 
+<script>
+  import { initEmailCopyButtons } from '../lib/clipboard';
+  initEmailCopyButtons();
+</script>
+
 <style>
   h2 {
     font-size: clamp(3rem, 7vw, 7rem);
   }
+  .email-row {
+    margin: 1.5rem 0 2rem;
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+  }
   .email {
-    margin: 1.5rem 0 3rem;
     font-size: clamp(1rem, 2.6vw, 2.4rem);
     letter-spacing: -0.025em;
   }
   .email :global(.arrow) {
     width: 0.95em;
     height: 0.95em;
+  }
+  .copy-email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+  }
+  .copy-btn:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.45rem 1rem;
+    border-radius: 2rem;
+    border: 1px solid var(--line);
+    font-size: 0.92rem;
+    font-weight: 520;
+  }
+  .copy-btn:hover {
+    border-color: var(--link);
+    color: var(--link);
   }
   .credits {
     border-top: 1px solid var(--line);

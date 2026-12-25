@@ -12,7 +12,9 @@ interface Props {
 }
 const { lang } = Astro.props;
 const cv = cvData(lang, Astro.site!);
+const [cvEmailLocal, cvEmailDomain] = cv.email.split('@');
 const t = ui[lang];
+const pt = lang === 'pt';
 const schema = cvGraph(Astro.site!, lang, new URL(pagePath('cv', lang), Astro.site!).href);
 ---
 
@@ -22,13 +24,33 @@ const schema = cvGraph(Astro.site!, lang, new URL(pagePath('cv', lang), Astro.si
       <a class="back outbound" href={homePath(lang) + '#experience'}
         ><Arrow /> {t.sections.experience}</a
       >
-      <a class="outbound" href={cv.pdf} download>{t.cv.download} <Arrow /></a>
+      <a class="outbound" href={cv.pdf} download data-cv-download={lang}
+        >{t.cv.download} <Arrow /></a
+      >
       <button type="button" id="print-cv" hidden>{t.cv.print}</button>
     </div>
     <h1>{cv.name}<span class="sr-only"> · {cv.label}</span></h1>
     <p class="copy">{cv.role} · {cv.location}</p>
     <p class="contact">
-      <a href={'mailto:' + cv.email}>{cv.email}</a>
+      <a id="cv-email" href={'mailto:' + cv.email} data-email-link="cv">{cv.email}</a>
+      <button
+        type="button"
+        class="cv-copy-btn"
+        hidden
+        data-pagefind-ignore
+        data-copy-email
+        data-local={cvEmailLocal}
+        data-domain={cvEmailDomain}
+        data-target="cv-email"
+        data-position="cv"
+        data-success={pt ? 'E-mail copiado.' : 'Email copied.'}
+        data-manual={pt
+          ? 'Endereço selecionado. Use Ctrl+C ou Cmd+C.'
+          : 'Address selected. Press Ctrl+C or Cmd+C.'}
+      >
+        {pt ? 'Copiar e-mail' : 'Copy email'}
+      </button>
+      <span class="cv-copy-status copy text-sm" role="status" data-pagefind-ignore></span>
       <a href={homePath(lang)}>{cv.home.host}</a>
     </p>
     {
@@ -106,6 +128,18 @@ const schema = cvGraph(Astro.site!, lang, new URL(pagePath('cv', lang), Astro.si
   .contact {
     margin-top: 0.75rem;
   }
+  .cv-copy-btn:not([hidden]) {
+    min-height: 2.75rem;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 2rem;
+    font-size: 0.875rem;
+    font-weight: 520;
+  }
+  .cv-copy-btn:hover {
+    border-color: var(--link);
+    color: var(--link);
+  }
   section {
     margin-top: 3rem;
     border-top: 1px solid var(--line);
@@ -159,6 +193,8 @@ const schema = cvGraph(Astro.site!, lang, new URL(pagePath('cv', lang), Astro.si
     }
     :global(body > :not(main)),
     .tools,
+    .cv-copy-btn,
+    .cv-copy-status,
     .catalog :global(.arrow) {
       display: none !important;
     }
