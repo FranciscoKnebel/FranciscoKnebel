@@ -50,6 +50,8 @@ jobs:
 
       - name: Build using the last committed statistics
         id: site
+        env:
+          PUBLIC_GA_MEASUREMENT_ID: ${{ vars.PUBLIC_GA_MEASUREMENT_ID }}
         # workflow_run can point at an earlier commit than the checkout above.
         run: |
           BUILD_REVISION="$(git rev-parse HEAD)"

@@ -48,7 +48,12 @@ const projects: Project[] = projectsData;
         <div>
           <p class="copy">{project.description[lang]}</p>
           <div class="mt-1 flex flex-wrap gap-x-6 text-sm">
-            <a class="outbound internal min-h-11" href={studies + project.slug + '/'}>
+            <a
+              class="outbound internal min-h-11"
+              href={studies + project.slug + '/'}
+              data-project-slug={project.slug}
+              data-link-position="projects"
+            >
               {t.read}{' '}
               <>
                 <span class="sr-only">{project.name[lang]}</span>

@@ -57,12 +57,15 @@ const destinations = ['projects', 'experience', 'research', 'community', 'stats'
           aria-current={lang === 'pt' ? 'page' : undefined}>PT</a
         >
       </div>
-      <a class="contact outbound" href="#contact">{sections.contact}<Arrow /></a>
+      <a class="contact outbound" href="#contact" data-contact-cta="nav"
+        >{sections.contact}<Arrow /></a
+      >
     </div>
   </nav>
 </header>
 
 <script>
+  import { campaignParams } from '../lib/campaigns';
   import { remember } from '../lib/preferences';
 
   const menu = document.querySelector<HTMLButtonElement>('#menu')!;
@@ -90,18 +93,11 @@ const destinations = ['projects', 'experience', 'research', 'community', 'stats'
     if (event.relatedTarget instanceof Node && !nav.contains(event.relatedTarget)) close();
   });
 
-  const utmKeys = ['utm_source', 'utm_medium', 'utm_campaign'] as const;
   for (const link of document.querySelectorAll<HTMLAnchorElement>('a[hreflang]')) {
     link.addEventListener('click', () => {
       const targetLang = link.lang || link.hreflang.split('-')[0];
       remember('language-choice', targetLang);
-      const currentParams = new URLSearchParams(location.search);
-      const preserved = new URLSearchParams();
-      for (const param of utmKeys) {
-        const value = currentParams.get(param);
-        if (value) preserved.set(param, value);
-      }
-      link.search = preserved.toString() ? `?${preserved.toString()}` : '';
+      link.search = campaignParams(new URLSearchParams(location.search)).toString();
       if (location.hash && document.getElementById(location.hash.slice(1))) {
         link.hash = location.hash;
       }

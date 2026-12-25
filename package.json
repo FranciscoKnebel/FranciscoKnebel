@@ -21,6 +21,7 @@
     "format:check": "prettier --check .",
     "prepare": "husky",
     "check": "astro check",
+    "campanha": "node scripts/campanha.mjs",
     "validate:html": "html-validate \"dist/**/*.html\"",
     "pretest": "npm run build",
     "test": "playwright test"

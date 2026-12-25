@@ -35,7 +35,8 @@ const kinds = [...new Set(publications.map((pub) => pub.type))];
   <a
     class="outbound min-h-11 underline underline-offset-4"
     href="/publications.bib"
-    download="francisco-knebel.bib">{t.download}</a
+    download="francisco-knebel.bib"
+    data-bib-download>{t.download}</a
   >
   <PublicationDate lang={lang} />
   <fieldset id="filters" data-pagefind-ignore>
