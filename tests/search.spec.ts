@@ -9,7 +9,7 @@ test('search indexes only content pages and loads lazily', async ({ page }) => {
   expect(Object.keys(index.languages).sort()).toEqual(['en', 'pt']);
   expect(index.languages.en.page_count).toBe(index.languages.pt.page_count);
   expect(index.languages.pt.page_count).toBeGreaterThan(0);
-  const sitemap = readFileSync('dist/sitemap-0.xml', 'utf8');
+  const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
   expect(sitemap).not.toContain('/search/');
   expect(sitemap.match(/<loc>/g)).toHaveLength(index.languages.en.page_count * 2);
   await page.goto('/');
