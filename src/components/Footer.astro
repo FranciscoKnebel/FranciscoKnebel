@@ -33,7 +33,6 @@ const copyManual = pt
         <button
           type="button"
           class="copy-btn"
-          hidden
           data-copy-email
           data-local="contato"
           data-domain="franciscoknebel.com"
@@ -92,10 +91,15 @@ const copyManual = pt
     display: grid;
     gap: 0.75rem;
     justify-items: start;
+    min-width: 0;
+    max-width: 100%;
   }
   .email {
     font-size: clamp(1rem, 2.6vw, 2.4rem);
     letter-spacing: -0.025em;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    flex-wrap: wrap;
   }
   .email :global(.arrow) {
     width: 0.95em;

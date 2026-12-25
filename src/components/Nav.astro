@@ -18,7 +18,7 @@ const destinations = ['projects', 'experience', 'research', 'community', 'stats'
 <header>
   <nav class="shell" aria-label={nav.label}>
     <a class="brand" href={prefix || '#top'} aria-label="Francisco Knebel">
-      <img src="/favicon.svg" width="48" height="32" alt="" />
+      <img src="/favicon.svg" width="48" height="32" alt="" decoding="async" />
     </a>
     <button
       id="menu"
@@ -26,7 +26,6 @@ const destinations = ['projects', 'experience', 'research', 'community', 'stats'
       aria-label={nav.menu}
       aria-controls="sections"
       aria-expanded="false"
-      hidden
     >
       <svg
         width="24"
@@ -68,7 +67,6 @@ const destinations = ['projects', 'experience', 'research', 'community', 'stats'
 
   const menu = document.querySelector<HTMLButtonElement>('#menu')!;
   const nav = menu.closest('nav')!;
-  menu.hidden = false;
 
   function close() {
     menu.setAttribute('aria-expanded', 'false');
@@ -143,6 +141,10 @@ const destinations = ['projects', 'experience', 'research', 'community', 'stats'
     gap: 0.18rem;
   }
   .languages a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
     padding: 0.6rem 0.25rem;
     color: var(--muted);
   }
@@ -171,8 +173,10 @@ const destinations = ['projects', 'experience', 'research', 'community', 'stats'
     display: none;
   }
   @media (max-width: 58rem) {
-    header:has(button[hidden]) {
-      position: static;
+    header:has(button[aria-expanded='true']) {
+      max-height: 100dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
     nav {
       flex-wrap: wrap;
@@ -183,14 +187,16 @@ const destinations = ['projects', 'experience', 'research', 'community', 'stats'
       margin-right: auto;
     }
     .actions {
-      gap: 0.9rem;
+      gap: 0.5rem 0.9rem;
       min-height: var(--header);
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
     .contact {
       padding: 0.5rem 0.85rem;
       gap: 0.4rem;
     }
-    button:not([hidden]) {
+    button {
       display: block;
       order: 1;
       padding: 0.55rem;
@@ -206,11 +212,9 @@ const destinations = ['projects', 'experience', 'research', 'community', 'stats'
     button[aria-expanded='true'] + .links {
       flex-direction: column;
       align-items: stretch;
-      max-height: calc(100dvh - var(--header));
       flex-wrap: nowrap;
-      overflow: auto;
     }
-    button[aria-expanded='false']:not([hidden]) + .links {
+    button[aria-expanded='false'] + .links {
       display: none;
     }
     .links a {
